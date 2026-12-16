@@ -3,6 +3,7 @@ import { Section } from '../components/common/Section'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { cn } from '../lib/utils'
 import { Icon } from '../lib/icons'
+import { buildUrl } from './_adminApi'
 
 export function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -34,7 +35,7 @@ export function ContactPage() {
 
     setStatus('sending')
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(buildUrl('/api/contact'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, subject, message }),
