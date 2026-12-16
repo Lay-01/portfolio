@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lay Mankad — Profile</title>
+    <meta name="description" content="Lay Mankad — MSc Computer Science (Full Stack Development), Web Developer and UI/UX Enthusiast. Building scalable, user-centric web applications." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lay Mankad — Profile" />
+    <meta property="og:description" content="MSc Computer Science (Full Stack Development) | Web Developer | UI/UX Enthusiast." />
+    <meta property="og:image" content="/laymp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lay Mankad — Profile" />
+    <meta name="twitter:description" content="MSc Computer Science (Full Stack Development) | Web Developer | UI/UX Enthusiast." />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Person","name":"Lay Mankad","alternateName":"@laymankad","jobTitle":"Web Developer","description":"MSc Computer Science (Full Stack Development) | Web Developer | UI/UX Enthusiast","url":"https://www.linkedin.com/in/lay-mankad/","sameAs":["https://www.linkedin.com/in/lay-mankad/"]}
+    </script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var shouldBeLight = stored === 'light' || (!stored && !prefersDark);
+          if (shouldBeLight) document.documentElement.classList.add('light');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

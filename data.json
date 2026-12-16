@@ -1,0 +1,284 @@
+{
+  "home": {
+    "name": "Lay Mankad",
+    "eyebrow": "Personal Portfolio",
+    "tagline": "Web Development & Artificial Intelligence",
+    "status": "Available for Projects",
+    "profile_image": "laymp.jpg",
+    "bio": "I am an ambitious and confident individual with a strong passion for problem-solving, and have a keen interest in web development and artificial intelligence, constantly exploring new technologies and ideas. Driven by curiosity, I aim to build impactful digital solutions.",
+    "stats": [
+      {
+        "number": "05+",
+        "label": "Core Tech Stacks"
+      },
+      {
+        "number": "18+",
+        "label": "Certificates & Awards"
+      },
+      {
+        "number": "100%",
+        "label": "Problem-Solving Focus"
+      }
+    ],
+    "socials": [
+      {
+        "id": "linkedin",
+        "name": "LinkedIn",
+        "icon": "fa-brands fa-linkedin",
+        "url": "https://www.linkedin.com/in/lay-mankad-80ba61225"
+      },
+      {
+        "id": "instagram",
+        "name": "Instagram",
+        "icon": "fa-brands fa-instagram",
+        "url": "https://www.instagram.com"
+      },
+      {
+        "id": "resume",
+        "name": "Resume",
+        "icon": "fa-solid fa-file",
+        "url": "https://drive.google.com/file/d/1i-f2E86Y2Ysx-c6xyBC9mASkRnpljQ7q/view?usp=drivesdk"
+      },
+      {
+        "id": "projects",
+        "name": "Projects",
+        "icon": "fa-solid fa-circle-arrow-right",
+        "url": "/projects"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "sk_1",
+      "num": "01",
+      "name": "Front-end Development",
+      "image": "images/htmlcssjs.png",
+      "description": "Intermediate front-end developer skilled in semantic HTML, responsive CSS using Flexbox and Grid, and JavaScript for dynamic web functionality. Experienced in applying media queries for mobile-friendly, cross-device designs and ensuring cross-browser compatibility. Proficient in JavaScript fundamentals, DOM manipulation, and event handling to enhance user interactions."
+    },
+    {
+      "id": "sk_2",
+      "num": "02",
+      "name": "Python",
+      "image": "images/python.jfif",
+      "description": "Aspiring Python programmer familiar with writing scripts, handling data with lists and dictionaries, and using basic control statements. Comfortable with Python's simple syntax and foundational programming concepts like functions and loops. Skilled in understanding and applying Python data types, operators, and object-oriented programming."
+    },
+    {
+      "id": "sk_3",
+      "num": "03",
+      "name": "PHP",
+      "image": "images/php.png",
+      "description": "PHP developer with basic knowledge of core PHP scripting, including form handling, data processing, and control structures. Experienced in embedding PHP within HTML to create dynamic web pages and handling data interaction securely."
+    },
+    {
+      "id": "sk_4",
+      "num": "04",
+      "name": "MySQL",
+      "image": "images/mysql.png",
+      "description": "MySQL developer skilled in designing and managing relational databases with strong SQL query writing abilities. Experienced in database normalization, schema design, and maintaining data integrity. Proficient in performance optimization and ensuring reliable database operations."
+    },
+    {
+      "id": "sk_5",
+      "num": "05",
+      "name": "Java",
+      "image": "images/java.png",
+      "description": "Basic Java developer with foundational knowledge of core Java concepts including syntax, data types, variables, and control flow statements. Familiar with object-oriented programming principles such as classes, objects, inheritance, and polymorphism."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_1",
+      "title": "Full-Stack Web Development",
+      "badge": "Web Applications",
+      "badge_icon": "fa-solid fa-laptop-code",
+      "description": "Building responsive, high-performance web interfaces and dynamic server scripting using HTML, CSS, JavaScript, PHP, and MySQL databases.",
+      "tags": [
+        "HTML5",
+        "CSS Grid",
+        "JavaScript",
+        "PHP",
+        "MySQL"
+      ],
+      "link": "#"
+    },
+    {
+      "id": "proj_2",
+      "title": "Artificial Intelligence Solutions",
+      "badge": "AI & Automation",
+      "badge_icon": "fa-solid fa-brain",
+      "description": "Exploring machine learning frameworks, Python automation scripts, object-oriented data structures, and advanced prompt engineering.",
+      "tags": [
+        "Python",
+        "AI Systems",
+        "Data Analysis",
+        "GPT Models"
+      ],
+      "link": "#"
+    },
+    {
+      "id": "proj_3",
+      "title": "Public Communication & Theatre",
+      "badge": "Performance Arts",
+      "badge_icon": "fa-solid fa-masks-theater",
+      "description": "Award-winning elocution performance, competitive debate strategy, stage theatre, guitar composition, and poetry recitations.",
+      "tags": [
+        "Elocution",
+        "Debate",
+        "Theatre",
+        "Guitar"
+      ],
+      "link": "#"
+    }
+  ],
+  "extracurricular": [
+    {
+      "id": "ex_1",
+      "title": "Elocution",
+      "description": "Confident public speaking with clear diction and persuasive delivery; regularly perform prepared speeches and extemporaneous talks that engage listeners.",
+      "media_type": "image",
+      "media": "images/elocution.jfif",
+      "link": "https://www.google.com/search?q=elocution+public+speaking"
+    },
+    {
+      "id": "ex_2",
+      "title": "Debate",
+      "description": "Skilled in research, quick rebuttals, and structured argument-building, with experience in competitive and friendly debate formats.",
+      "media_type": "image",
+      "media": "images/debate.jfif",
+      "link": "https://www.google.com/search?q=debate+skills"
+    },
+    {
+      "id": "ex_3",
+      "title": "Theatre",
+      "description": "Collaborative actor and stage contributor with practice in character work, stagecraft, and improvisation to bring stories to life.",
+      "media_type": "image",
+      "media": "images/theatre.jfif",
+      "link": "https://www.google.com/search?q=theatre+acting+stagecraft"
+    },
+    {
+      "id": "ex_4",
+      "title": "Guitar",
+      "description": "Self-taught guitarist who enjoys composing, accompanying vocals, and exploring different musical styles.",
+      "media_type": "icon",
+      "media": "fa-solid fa-guitar",
+      "link": "https://www.google.com/search?q=guitar+lessons+beginner"
+    },
+    {
+      "id": "ex_5",
+      "title": "Poetry Recitation",
+      "description": "Expressive recitations that emphasize rhythm and emotional nuance to connect with audiences.",
+      "media_type": "image",
+      "media": "images/poetry.jfif",
+      "link": "https://www.google.com/search?q=poetry+recitation+tips"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert_1",
+      "title": "HTML Certificate",
+      "category": "tech",
+      "image": "images/htmlcert.jpg.jpeg"
+    },
+    {
+      "id": "cert_2",
+      "title": "JavaScript Certificate",
+      "category": "tech",
+      "image": "images/javascript.jpg.jpeg"
+    },
+    {
+      "id": "cert_3",
+      "title": "GPT Certificate",
+      "category": "tech",
+      "image": "images/gpt.jpg.jpeg"
+    },
+    {
+      "id": "cert_4",
+      "title": "Prompt Engineering",
+      "category": "tech",
+      "image": "images/prompt.jpg.jpeg"
+    },
+    {
+      "id": "cert_5",
+      "title": "Canva Design",
+      "category": "tech",
+      "image": "images/canva.jpg.jpeg"
+    },
+    {
+      "id": "cert_6",
+      "title": "Swami Elocution Award",
+      "category": "awards",
+      "image": "images/swamieloc.jfif"
+    },
+    {
+      "id": "cert_7",
+      "title": "Skit Performance Award",
+      "category": "awards",
+      "image": "images/skity.jfif"
+    },
+    {
+      "id": "cert_8",
+      "title": "Poetry Award",
+      "category": "awards",
+      "image": "images/poetry.jfif"
+    },
+    {
+      "id": "cert_9",
+      "title": "NIMCJ Award 1",
+      "category": "awards",
+      "image": "images/nimcj1.jfif"
+    },
+    {
+      "id": "cert_10",
+      "title": "NIMCJ Award 2",
+      "category": "awards",
+      "image": "images/nimcj2.jfif"
+    },
+    {
+      "id": "cert_11",
+      "title": "NCC Achievement",
+      "category": "awards",
+      "image": "images/ncc.jfif"
+    },
+    {
+      "id": "cert_12",
+      "title": "Marginals Award",
+      "category": "awards",
+      "image": "images/mrgls.jfif"
+    },
+    {
+      "id": "cert_13",
+      "title": "Monologue Award",
+      "category": "awards",
+      "image": "images/monoy.jfif"
+    },
+    {
+      "id": "cert_14",
+      "title": "Mime Performance Award",
+      "category": "awards",
+      "image": "images/mimey.jfif"
+    },
+    {
+      "id": "cert_15",
+      "title": "Leadership Award",
+      "category": "awards",
+      "image": "images/lead.jfif"
+    },
+    {
+      "id": "cert_16",
+      "title": "Elocution Award",
+      "category": "awards",
+      "image": "images/elocy.jfif"
+    },
+    {
+      "id": "cert_17",
+      "title": "Debate Shadow Award",
+      "category": "awards",
+      "image": "images/debshad.jfif"
+    },
+    {
+      "id": "cert_18",
+      "title": "AU Debate Award",
+      "category": "awards",
+      "image": "images/AUDebate.jfif"
+    }
+  ]
+}
