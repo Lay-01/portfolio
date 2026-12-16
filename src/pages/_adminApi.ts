@@ -2,6 +2,19 @@
 // a failed sign-in attempt must surface its error, not reload the page.
 const NO_REDIRECT_ON_401 = ['/api/admin/login', '/api/admin/setup']
 
+// Base URL for API calls - configurable via VITE_API_BASE_URL env var
+// In local dev: uses relative paths (proxied by Vite)
+// In production: can be set to Vercel URL like "https://your-project.vercel.app/api"
+const API_BASE_URL = (import.meta as unknown as { env: Record<string, string> }).env?.VITE_API_BASE_URL || ''
+
+export function buildUrl(endpoint: string): string {
+  if (!API_BASE_URL) return endpoint
+  // Ensure no double slashes
+  const base = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL
+  const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
+  return `${base}${path}`
+}
+
 export async function apiCall<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('admin_token')
   const headers: Record<string, string> = {
@@ -24,7 +37,7 @@ export async function apiCall<T>(endpoint: string, options: RequestInit = {}): P
 
   let res: Response
   try {
-    res = await fetch(endpoint, { ...options, headers, signal: controller.signal })
+    res = await fetch(buildUrl(endpoint), { ...options, headers, signal: controller.signal })
   } catch (err) {
     if (timedOut) throw new Error('Request timed out — the server may be waking up. Please try again.')
     throw err
