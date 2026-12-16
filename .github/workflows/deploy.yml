@@ -27,19 +27,14 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Debug - Node version
-        run: node --version && npm --version
-
       - name: Install dependencies
-        run: npm ci 2>&1
+        run: npm ci
 
-      - name: Build with Vite - FULL OUTPUT
-        run: |
-          npm run build 2>&1
-          echo "BUILD_EXIT_CODE=$?"
-
-      - name: Debug - Check dist
-        run: ls -la dist/
+      - name: Build with Vite
+        run: npm run build
+        env:
+          GITHUB_PAGES: 'true'
+          VITE_API_BASE_URL: 'https://myportfolio-six-smoky-12.vercel.app/api'
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
