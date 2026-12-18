@@ -184,7 +184,7 @@ const FALLBACK: PortfolioData = {
 }
 
 export function usePortfolio() {
-  const [data, setData] = useState<PortfolioData>(FALLBACK)
+  const [data, setData] = useState<PortfolioData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -194,7 +194,7 @@ export function usePortfolio() {
       .then((res) => res.json())
       .then((json) => {
         if (!cancelled) {
-          setData((prev) => ({ ...prev, ...json }))
+          setData(json as PortfolioData)
           setLoading(false)
         }
       })

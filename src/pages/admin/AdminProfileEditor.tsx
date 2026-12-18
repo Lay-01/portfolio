@@ -18,7 +18,14 @@ export function AdminProfileEditor() {
 
   const save = async () => {
     setError(null); setSaving(true)
-    try { await savePortfolio('profile', data); navigate('/admin') }
+    try {
+      const payload = {
+        ...data,
+        openToWork: data.openToWork === true || data.openToWork === 'true',
+      }
+      await savePortfolio('profile', payload)
+      navigate('/admin')
+    }
     catch (err: unknown) { setError((err as Error).message || 'Save failed') }
     finally { setSaving(false) }
   }
@@ -44,7 +51,16 @@ export function AdminProfileEditor() {
         ].map((f) => (
           <div key={f.key} className="space-y-1">
             <label className="block text-xs font-medium text-secondary-text">{f.label}</label>
-            {f.type === 'textarea' ? (
+            {f.key === 'openToWork' ? (
+              <select
+                value={data.openToWork === false || data.openToWork === 'false' ? 'false' : 'true'}
+                onChange={(e) => setData({ ...data, openToWork: e.target.value === 'true' })}
+                className={inputClass}
+              >
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            ) : f.type === 'textarea' ? (
               <textarea value={data[f.key] || ''} onChange={(e) => setData({...data, [f.key]: e.target.value})} rows={3} className={`${inputClass} resize-none`} />
             ) : (
               <input type={f.type || 'text'} value={data[f.key] || ''} onChange={(e) => setData({...data, [f.key]: e.target.value})} className={inputClass} />

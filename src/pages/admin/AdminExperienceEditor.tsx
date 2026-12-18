@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiCall, savePortfolio } from '../_adminApi'
-import { SectionHeader, inputClass, Field, SaveButton, AddButton, DeleteButton, LoadingBlock, ErrorBlock } from './ui'
+import { SectionHeader, inputClass, Field, ImageField, SaveButton, AddButton, DeleteButton, LoadingBlock, ErrorBlock } from './ui'
 
 interface ExpItem {
   id: string
@@ -88,6 +88,9 @@ export function AdminExperienceEditor() {
           </Field>
           <Field label="Technologies (comma separated)">
             <input value={item.technologies.join(', ')} onChange={(e) => change(idx, 'technologies', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))} type="text" className={inputClass} placeholder="React, TypeScript" />
+          </Field>
+          <Field label="Company logo">
+            <ImageField value={item.logo} onChange={(v) => change(idx, 'logo', v)} folder="experience" />
           </Field>
         </div>
       ))}

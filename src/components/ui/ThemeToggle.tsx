@@ -9,10 +9,11 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-[8px] border border-border bg-elevated text-secondary-text hover:text-primary hover:bg-active transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring"
+      className="p-2 rounded-[8px] text-secondary-text hover:text-primary hover:bg-elevated transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring"
       aria-label={label}
+      title={label}
     >
-      <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+      <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
     </button>
   )
 }

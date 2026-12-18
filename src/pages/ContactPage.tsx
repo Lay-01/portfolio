@@ -50,18 +50,18 @@ export function ContactPage() {
 
   return (
     <Section title="Contact Me" desc="Open to Full Stack, Frontend and freelance opportunities.">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Contact info column */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 space-y-3">
           {contactLinks && contactLinks.email && (
             <ContactItem icon="mail" label="Email" value={contactLinks.email} href={`mailto:${contactLinks.email}`} />
           )}
           <ContactItem icon="linkedin" label="LinkedIn" value={socialLinks.find((s) => s.id === 'linkedin')?.label ?? 'linkedin.com/in/lay-mankad'} href={socialLinks.find((s) => s.id === 'linkedin')?.url ?? '#'} />
           <ContactItem icon="github" label="GitHub" value={socialLinks.find((s) => s.id === 'github')?.label ?? 'github.com/laymankad'} href={socialLinks.find((s) => s.id === 'github')?.url ?? '#'} />
           <ContactItem icon="globe" label="Availability" value="Open to opportunities" href="#" />
-          <div className="p-3 rounded-[10px] border border-border bg-secondary">
-            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Availability</p>
-            <p className="text-[14px] text-primary leading-relaxed">
+          <div className="p-3 rounded-[8px] border border-border bg-elevated">
+            <p className="text-[13px] font-semibold text-primary mb-1">Availability</p>
+            <p className="text-[13px] text-secondary-text leading-relaxed">
               Available for Full Stack, Frontend and freelance projects. Reach out via email or LinkedIn.
             </p>
           </div>
@@ -70,7 +70,7 @@ export function ContactPage() {
         {/* Form column */}
         <div className="lg:col-span-8">
           <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Name" name="name" placeholder="Your name" required />
               <Field label="Email" name="email" type="email" placeholder="you@example.com" required />
             </div>
@@ -84,16 +84,16 @@ export function ContactPage() {
               {status === 'sending' ? 'Sending…' : 'Send Message'}
             </button>
             {status === 'sent' && (
-              <div className="p-3 rounded-[10px] border-[rgb(var(--success-rgb)/0.3)] bg-[rgb(var(--success-rgb)/0.1)] text-success text-xs">
+              <div className="p-3 rounded-[8px] border border-[rgb(var(--success-rgb)/0.3)] bg-[rgb(var(--success-rgb)/0.1)] text-success text-[13px]">
                 Message sent — thanks for reaching out!
               </div>
             )}
             {status === 'error' && (
-              <div className="p-3 rounded-[10px] border border-[#F43F5E]/30 bg-[#F43F5E]/10 text-[#F43F5E] text-xs">
+              <div className="p-3 rounded-[8px] border border-[#F43F5E]/30 bg-[#F43F5E]/10 text-[#F43F5E] text-[13px]">
                 Please fill in all fields correctly before sending.
               </div>
             )}
-            <p className="text-xs text-muted mt-3">
+            <p className="text-[12px] text-muted mt-2">
               Submissions are stored securely in our database and processed by the site owner. You may request
               deletion of your submission via the project repository.
             </p>
@@ -110,14 +110,14 @@ function ContactItem({ icon, label, value, href }: { icon: string; label: string
       href={href}
       target={href.startsWith('http') ? '_blank' : undefined}
       rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-      className="flex items-start gap-3 p-3 rounded-[10px] border border-border bg-secondary hover:bg-elevated transition-colors group min-h-[44px]"
+      className="flex items-start gap-3 p-2.5 rounded-[8px] hover:bg-elevated transition-colors group min-h-[44px]"
     >
-      <div className="flex-shrink-0 w-9 h-9 rounded-[8px] border border-border bg-elevated flex items-center justify-center">
+      <div className="flex-shrink-0 w-8 h-8 rounded-[4px] bg-elevated border border-border flex items-center justify-center">
         <Icon name={icon} size="inline" className="text-secondary-text group-hover:text-primary transition-colors" />
       </div>
-      <div>
-        <div className="text-xs font-medium text-muted uppercase tracking-wide">{label}</div>
-        <div className="text-[13px] text-primary truncate">{value}</div>
+      <div className="min-w-0">
+        <div className="text-[12px] text-muted">{label}</div>
+        <div className="text-[13px] font-medium text-primary truncate">{value}</div>
       </div>
     </a>
   )

@@ -1,5 +1,6 @@
 import { Section } from '../components/common/Section'
 import { usePortfolio } from '../hooks/usePortfolio'
+import { Icon } from '../lib/icons'
 
 const CATEGORY_ICONS: Record<string, string> = {
   'Frontend Development': 'code',
@@ -21,29 +22,22 @@ export function SkillsPage() {
 
   return (
     <Section title="Skills" desc="A structured directory of technical and professional capabilities.">
-      <div className="space-y-6">
+      <div className="divide-y divide-border">
         {skillCategories.map((category) => {
           const categorySkills = skills.filter((s) => s.category === category)
           return (
-            <div key={category} className="border border-border bg-secondary rounded-[12px] p-4">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-9 h-9 rounded-[8px] border border-border bg-elevated flex items-center justify-center">
-                  <span className="text-[13px] text-muted">{CATEGORY_ICONS[category] ?? 'code'}</span>
-                </span>
+            <div key={category} className="py-4 first:pt-0 last:pb-0">
+              <div className="flex items-center gap-2 mb-3">
+                <Icon name={CATEGORY_ICONS[category] ?? 'code'} size="inline" className="text-muted" />
                 <h2 className="text-[15px] font-semibold text-primary">{category}</h2>
-                <span className="ml-auto text-[11px] text-muted">{categorySkills.length} skills</span>
+                <span className="ml-auto text-[12px] text-muted">{categorySkills.length} skills</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {categorySkills.map((s) => (
-                  <span
-                    key={s.id}
-                    className="inline-flex items-center gap-2 bg-elevated border border-border rounded-[8px] px-3 py-2 text-[13px] text-primary hover:bg-active transition-colors"
-                  >
+                  <span key={s.id} className="chip">
                     {s.icon ? (
-                      <img src={s.icon} alt={s.name} className="w-4 h-4" />
-                    ) : (
-                      <span className="text-muted" />
-                    )}
+                      <img src={s.icon} alt="" className="w-4 h-4" />
+                    ) : null}
                     {s.name}
                   </span>
                 ))}

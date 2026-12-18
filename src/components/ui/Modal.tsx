@@ -36,7 +36,7 @@ export function Modal({ isOpen, onClose, title, children, maxW = 'max-w-3xl' }: 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -47,12 +47,12 @@ export function Modal({ isOpen, onClose, title, children, maxW = 'max-w-3xl' }: 
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: prefersReducedMotion ? 1 : 0.97, opacity: 0 }}
             transition={{ duration }}
-            className={cn('w-full bg-elevated border border-border rounded-[16px] overflow-hidden', maxW)}
+            className={cn('w-full bg-secondary border border-border rounded-[8px] overflow-hidden', maxW)}
             onClick={(e) => e.stopPropagation()}
           >
             {title ? (
               <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                <h3 className="text-[15px] font-semibold text-primary">{title}</h3>
+                <h3 className="text-[16px] font-semibold text-primary">{title}</h3>
                 <button
                   onClick={onClose}
                   className="p-1.5 text-muted hover:text-primary rounded-[6px] hover:bg-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring min-h-[44px] min-w-[44px] flex items-center justify-center"

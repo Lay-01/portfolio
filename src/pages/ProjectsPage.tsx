@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Section } from '../components/common/Section'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { cn } from '../lib/utils'
@@ -6,6 +7,8 @@ import { Modal } from '../components/ui/Modal'
 import { Icon } from '../lib/icons'
 
 export function ProjectsPage() {
+  const [searchParams] = useSearchParams()
+  const query = (searchParams.get('q') ?? '').trim().toLowerCase()
   const [filter, setFilter] = useState('All')
   const [selected, setSelected] = useState<any>(null)
   const { data, loading } = usePortfolio()
@@ -15,26 +18,40 @@ export function ProjectsPage() {
   const projects = data?.projects ?? []
   const projectCategories = data?.projectCategories ?? ['All', 'Web Applications', 'AI & Automation']
 
-  const filtered = filter === 'All' ? projects : projects.filter((p) => p.category === filter)
+  const byCategory = filter === 'All' ? projects : projects.filter((p) => p.category === filter)
+  const filtered = query
+    ? byCategory.filter((p) =>
+        [p.title, p.description, p.category, ...(p.stack ?? [])]
+          .join(' ')
+          .toLowerCase()
+          .includes(query),
+      )
+    : byCategory
 
   return (
     <Section title="Projects" desc="Selected work — responsive web development and AI exploration.">
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-5">
         {projectCategories.map((c) => (
           <button
             key={c}
             onClick={() => setFilter(c)}
             className={cn(
-              'px-4 py-2 rounded-full text-[13px] font-medium border transition-colors min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring',
+              'px-4 py-1.5 rounded-full text-[13px] font-semibold border transition-colors min-h-[32px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring',
               filter === c
-                ? 'bg-active border-border text-primary'
-                : 'bg-secondary border-border text-secondary-text hover:text-primary hover:bg-elevated',
+                ? 'bg-[rgb(var(--accent-rgb)/0.12)] border-accent text-accent'
+                : 'bg-transparent border-border text-secondary-text hover:bg-elevated hover:text-primary',
             )}
           >
             {c}
           </button>
         ))}
       </div>
+
+      {query ? (
+        <p className="text-[13px] text-secondary-text mb-4">
+          Search results for “{searchParams.get('q')}” — {filtered.length} found
+        </p>
+      ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {filtered.map((p) => (
@@ -43,8 +60,8 @@ export function ProjectsPage() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="border border-border rounded-[12px] bg-secondary p-8 text-center text-sm text-muted">
-          No projects in this category yet.
+        <div className="border border-border rounded-[8px] bg-elevated p-8 text-center text-sm text-muted">
+          No projects found.
         </div>
       ) : null}
 
@@ -57,7 +74,7 @@ export function ProjectsPage() {
 
 function ProjectCard({ project, onView }: { project: any; onView: () => void }) {
   return (
-    <div className="border border-border bg-secondary rounded-[12px] overflow-hidden hover:border-active transition-colors">
+    <div className="border border-border bg-secondary rounded-[8px] overflow-hidden hover:border-accent/50 transition-colors flex flex-col">
       <div className="aspect-[16/10] bg-elevated relative overflow-hidden flex items-center justify-center">
         {project.image ? (
           <img src={project.image} alt={project.title} className="w-full h-full object-cover" loading="lazy" />
@@ -68,13 +85,13 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
           </div>
         )}
       </div>
-      <div className="p-4">
+      <div className="p-4 flex-1 flex flex-col">
         <span className="text-[11px] font-semibold tracking-wider uppercase text-muted">{project.category}</span>
         <h3 className="text-[16px] font-semibold text-primary mt-1 mb-1.5">{project.title}</h3>
-        <p className="text-[13px] text-secondary-text leading-relaxed mb-3">{project.description}</p>
+        <p className="text-[13px] text-secondary-text leading-relaxed mb-3 flex-1">{project.description}</p>
         <div className="flex flex-wrap gap-1.5 mb-4">
           {project.stack.map((s: string) => (
-            <span key={s} className="text-[11px] px-2 py-1 rounded-[6px] bg-elevated border border-border text-secondary-text">
+            <span key={s} className="text-[11px] font-medium px-2 py-1 rounded-[4px] bg-elevated border border-border text-secondary-text">
               {s}
             </span>
           ))}
@@ -85,8 +102,8 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
               Live Demo <Icon name="external-link" size="chip" />
             </a>
           ) : (
-            <span className="btn-secondary flex-1 justify-center">
-              <Icon name="shield-alert" size="chip" className="mr-1.5 text-muted" /> Code link coming soon
+            <span className="btn-secondary flex-1 justify-center opacity-60">
+              <Icon name="shield-alert" size="chip" className="mr-1.5" /> Code link coming soon
             </span>
           )}
           <button onClick={onView} className="btn-primary flex-1 justify-center">
@@ -102,15 +119,15 @@ function ProjectDetails({ project, onClose }: { project: any; onClose: () => voi
   return (
     <div className="p-4 sm:p-5 space-y-5">
       <div>
-        <h4 className="text-[12px] font-medium text-muted uppercase tracking-wide mb-1">Overview</h4>
-        <p className="text-[14px] text-primary leading-relaxed">{project.overview}</p>
+        <h4 className="text-[13px] font-semibold text-primary mb-1">Overview</h4>
+        <p className="text-[14px] text-secondary-text leading-relaxed">{project.overview}</p>
       </div>
       <div>
-        <h4 className="text-[12px] font-medium text-muted uppercase tracking-wide mb-1">Problem</h4>
+        <h4 className="text-[13px] font-semibold text-primary mb-1">Problem</h4>
         <p className="text-[14px] text-secondary-text leading-relaxed">{project.problem}</p>
       </div>
       <div>
-        <h4 className="text-[12px] font-medium text-muted uppercase tracking-wide mb-1.5">Key Features</h4>
+        <h4 className="text-[13px] font-semibold text-primary mb-1.5">Key Features</h4>
         <ul className="text-[13px] text-secondary-text space-y-1 list-disc pl-4">
           {project.features.map((f: string) => (
             <li key={f}>{f}</li>
@@ -118,15 +135,15 @@ function ProjectDetails({ project, onClose }: { project: any; onClose: () => voi
         </ul>
       </div>
       <div>
-        <h4 className="text-[12px] font-medium text-muted uppercase tracking-wide mb-1.5">Technology Stack</h4>
+        <h4 className="text-[13px] font-semibold text-primary mb-1.5">Technology Stack</h4>
         <div className="flex flex-wrap gap-1.5">
           {project.stack.map((s: string) => (
-            <span key={s} className="text-[11px] px-2 py-1 rounded-[6px] bg-elevated border border-border text-secondary-text">{s}</span>
+            <span key={s} className="text-[11px] font-medium px-2 py-1 rounded-[4px] bg-elevated border border-border text-secondary-text">{s}</span>
           ))}
         </div>
       </div>
       <div>
-        <h4 className="text-[12px] font-medium text-muted uppercase tracking-wide mb-1">Development Approach</h4>
+        <h4 className="text-[13px] font-semibold text-primary mb-1">Development Approach</h4>
         <p className="text-[13px] text-secondary-text leading-relaxed">{project.approach}</p>
       </div>
       {project.liveDemo ? (
@@ -134,11 +151,11 @@ function ProjectDetails({ project, onClose }: { project: any; onClose: () => voi
           View Live Project <Icon name="external-link" size="chip" />
         </a>
       ) : (
-        <div className="bg-secondary border border-border rounded-[10px] p-3 text-[13px] text-secondary-text">
+        <div className="bg-elevated border border-border rounded-[8px] p-3 text-[13px] text-secondary-text">
           Live deployment link coming soon — contact via email for a walkthrough.
         </div>
       )}
-      <div className="flex justify-end pt-2 border-t border-border">
+      <div className="flex justify-end pt-3 border-t border-border">
         <button onClick={onClose} className="btn-secondary">
           Close
         </button>

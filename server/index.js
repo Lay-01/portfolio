@@ -20,6 +20,11 @@ const pool = new Pool({
     : undefined,
 })
 
+// Keep the process alive if Neon closes an idle connection.
+pool.on('error', (err) => {
+  console.error('pg pool error:', err.message)
+})
+
 // =====================
 // DB schema & migrations
 // =====================
@@ -735,7 +740,7 @@ app.use((req, res, next) => {
       if (!result.rows.length) return next()
       const { data, content_type } = result.rows[0]
       res.set('Content-Type', content_type)
-      res.set('Cache-Control', 'public, max-age=86400')
+      res.set('Cache-Control', 'no-store')
       res.set('Content-Length', data.length)
       res.end(data)
     })

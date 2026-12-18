@@ -11,15 +11,14 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark')
+  const [theme, setThemeState] = useState<Theme>('light')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
     try {
       const stored = localStorage.getItem('theme') as Theme | null
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      const initial: Theme = stored === 'light' || (!stored && !prefersDark) ? 'light' : 'dark'
+      const initial: Theme = stored === 'dark' ? 'dark' : 'light'
       setThemeState(initial)
       if (initial === 'light') {
         document.documentElement.classList.add('light')

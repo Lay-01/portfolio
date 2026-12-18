@@ -20,8 +20,7 @@
       (function () {
         try {
           var stored = localStorage.getItem('theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var shouldBeLight = stored === 'light' || (!stored && !prefersDark);
+          var shouldBeLight = stored !== 'dark';
           if (shouldBeLight) document.documentElement.classList.add('light');
         } catch (e) {}
       })();

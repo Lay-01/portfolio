@@ -62,9 +62,9 @@ function AppShell() {
 // 404 page component for /admin — requires 10 clicks anywhere to reveal login.
 // Rendered by AdminAuthRoute when no token is present.
 function AdminGate() {
+  console.log(404)
   const [clicks, setClicks] = useState(0)
   const [revealed, setRevealed] = useState(false)
-
   const handleClick = () => {
     if (revealed) return
     const next = clicks + 1

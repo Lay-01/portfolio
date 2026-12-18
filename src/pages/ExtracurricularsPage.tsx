@@ -1,5 +1,6 @@
 import { Section } from '../components/common/Section'
 import { usePortfolio } from '../hooks/usePortfolio'
+import { Icon } from '../lib/icons'
 
 export function ExtracurricularsPage() {
   const { data, loading } = usePortfolio()
@@ -10,7 +11,7 @@ export function ExtracurricularsPage() {
 
   return (
     <Section title="Extracurriculars" desc="Personality beyond code — performance arts, public speaking and music.">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {extracurriculars.map((e) => (
           <ActivityCard key={e.id} activity={e} />
         ))}
@@ -21,21 +22,21 @@ export function ExtracurricularsPage() {
 
 function ActivityCard({ activity }: { activity: any }) {
   return (
-    <article className="border border-border bg-secondary rounded-[12px] overflow-hidden flex flex-col h-full group">
-      <div className="relative h-[150px] overflow-hidden bg-elevated flex items-center justify-center">
+    <article className="border border-border bg-elevated rounded-[8px] overflow-hidden flex flex-col h-full group">
+      <div className="relative h-[150px] overflow-hidden bg-secondary flex items-center justify-center">
         {activity.media ? (
           <img src={activity.media} alt={activity.title} className="w-full h-full object-cover" loading="lazy" />
+        ) : activity.iconName ? (
+          <Icon name={activity.iconName} size="display" className="text-muted" />
         ) : (
-          <div className="text-center px-4">
-            <span className="text-[12px] text-muted">Image coming soon</span>
-          </div>
+          <span className="text-[12px] text-muted">Image coming soon</span>
         )}
       </div>
       <div className="p-4 flex-1 flex flex-col">
-        <h3 className="text-[15px] font-semibold text-primary leading-none">{activity.title}</h3>
-        <p className="text-[13px] text-secondary-text leading-relaxed mt-2.5 flex-1">{activity.description}</p>
+        <h3 className="text-[15px] font-semibold text-primary leading-snug">{activity.title}</h3>
+        <p className="text-[13px] text-secondary-text leading-relaxed mt-2 flex-1">{activity.description}</p>
         {activity.link ? (
-          <a href={activity.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium text-accent underline-offset-4 hover:text-accent/[0.9]">
+          <a href={activity.link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
             Learn more
           </a>
         ) : null}

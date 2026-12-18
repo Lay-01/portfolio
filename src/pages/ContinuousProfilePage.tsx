@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { SECTION_CHANGE_EVENT } from '../lib/sectionEvents'
+import { HomeRail } from '../components/common/HomeRail'
 
 import { ProfilePage } from './ProfilePage'
 import { SkillsPage } from './SkillsPage'
@@ -81,22 +82,22 @@ export function ContinuousProfilePage() {
   }
 
   return (
-    <div className="pb-6">
-      {SECTIONS.slice(0, visibleCount).map((s, i) => (
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
+      <div className="pb-4 flex flex-col gap-2 min-w-0">
+      {SECTIONS.slice(0, visibleCount).map((s) => (
         <motion.section
           key={s.id}
           id={`section-${s.id}`}
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 24 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '0px 0px -5% 0px' }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: 'easeOut' }}
-          className={i > 0 ? 'pt-12 border-t border-border' : undefined}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
         >
           {s.render()}
         </motion.section>
       ))}
       {visibleCount >= SECTIONS.length ? (
-        <div className="mt-12 pt-10 border-t border-border flex flex-col items-center gap-3">
+        <div className="mt-4 flex flex-col items-center gap-2">
           <span className="text-[12px] text-muted">
             You&apos;ve reached the end
           </span>
@@ -105,6 +106,8 @@ export function ContinuousProfilePage() {
           </button>
         </div>
       ) : null}
+      </div>
+      <HomeRail />
     </div>
   )
 }
