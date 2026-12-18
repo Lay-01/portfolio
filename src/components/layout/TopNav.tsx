@@ -146,7 +146,7 @@ export function TopNav() {
           </form>
 
           {/* Desktop navigation — primary links + More dropdown */}
-          <nav className="hidden md:flex items-stretch h-full ml-2" aria-label="Main navigation">
+          <nav className="hidden md:flex items-stretch h-full ml-2 gap-1.5" aria-label="Main navigation">
             {desktopPrimaryItems.map((item) => {
               const active = isActivePath(location.pathname, item, activeSection)
               const Icon = item.icon
@@ -156,7 +156,7 @@ export function TopNav() {
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
+                    'relative flex flex-col items-center justify-center gap-1 px-3 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
                     active ? 'text-primary font-semibold' : ''
                   )}
                 >
@@ -176,7 +176,7 @@ export function TopNav() {
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
                 className={cn(
-                  'relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
+                  'relative flex flex-col items-center justify-center gap-1 px-3 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
                   isMoreActive || moreOpen ? 'text-primary font-semibold' : ''
                 )}
               >
@@ -220,7 +220,7 @@ export function TopNav() {
             </div>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Link
               to="/"
