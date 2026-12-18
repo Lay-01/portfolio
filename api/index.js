@@ -11,6 +11,14 @@ dotenv.config()
 const app = express()
 
 app.use(cors())
+// Basic security headers (the HTML pages get the full policy from vercel.json).
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.setHeader('X-Frame-Options', 'DENY')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+  next()
+})
 app.use(express.json({ limit: '15mb' }))
 
 // Neon connection pool
