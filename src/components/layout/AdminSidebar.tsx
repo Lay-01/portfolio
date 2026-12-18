@@ -6,6 +6,7 @@ import { ThemeToggle } from '../ui/ThemeToggle'
 import { LogOut, ChevronLeft } from 'lucide-react'
 import { apiCall } from '../../pages/_adminApi'
 import { useNavigate } from 'react-router-dom'
+import { usePortfolio } from '../../hooks/usePortfolio'
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Dashboard', icon: 'bar-chart-3' },
@@ -34,6 +35,8 @@ export function AdminSidebar({ isMobile = false, onClose, collapsed = false, onC
   const location = useLocation()
   const navigate = useNavigate()
   const [email, setEmail] = useState<string>('')
+  const { data: portfolioData } = usePortfolio()
+  const logoSrc = portfolioData?.profile?.photo || ''
 
   useEffect(() => {
     apiCall<{ email: string }>('/api/admin/me')
@@ -73,7 +76,11 @@ export function AdminSidebar({ isMobile = false, onClose, collapsed = false, onC
       <div className={cn('flex items-center gap-3 px-4 py-4 bg-bg border-b border-border', collapsed && 'justify-center gap-0')}>
         {!collapsed && (
           <div className="relative w-9 h-9 shrink-0 rounded-[8px] overflow-hidden border border-border bg-secondary">
-            <img src="/laymp.jpg" alt="Lay Mankad" className="w-full h-full object-cover" />
+            {logoSrc ? (
+              <img src={logoSrc} alt="Lay Mankad" className="w-full h-full object-cover" />
+            ) : (
+              <span className="w-full h-full block bg-elevated animate-pulse" />
+            )}
           </div>
         )}
         {!collapsed && (

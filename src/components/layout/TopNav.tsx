@@ -39,11 +39,15 @@ const MOBILE_VISIBLE_COUNT = 3
 function Logo({ src }: { src: string }) {
   return (
     <Link to="/" aria-label="Lay Mankad — Home" className="shrink-0">
-      <img
-        src={src}
-        alt="Lay Mankad"
-        className="h-[34px] w-[34px] rounded-[4px] object-cover border border-border bg-elevated"
-      />
+      {src ? (
+        <img
+          src={src}
+          alt="Lay Mankad"
+          className="h-[34px] w-[34px] rounded-[4px] object-cover border border-border bg-elevated"
+        />
+      ) : (
+        <span className="h-[34px] w-[34px] rounded-[4px] border border-border bg-elevated block animate-pulse" />
+      )}
     </Link>
   )
 }
@@ -59,7 +63,7 @@ export function TopNav() {
   const [activeSection, setActiveSection] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const { data } = usePortfolio()
-  const logoSrc = data?.profile?.photo || '/laymp.jpg'
+  const logoSrc = data?.profile?.photo || ''
   const [showMore, setShowMore] = useState(false)
 
   useEffect(() => {
@@ -141,11 +145,15 @@ export function TopNav() {
               aria-label="Profile"
               className="flex items-center gap-1.5 px-1.5 py-1 rounded hover:bg-elevated"
             >
-              <img
-                src={logoSrc}
-                alt=""
-                className="w-[28px] h-[28px] rounded-full object-cover border border-border"
-              />
+              {logoSrc ? (
+                <img
+                  src={logoSrc}
+                  alt=""
+                  className="w-[28px] h-[28px] rounded-full object-cover border border-border"
+                />
+              ) : (
+                <span className="w-[28px] h-[28px] rounded-full border border-border bg-elevated block animate-pulse" />
+              )}
               <span className="hidden md:inline text-[12px] font-medium text-secondary-text">Me</span>
             </Link>
           </div>
