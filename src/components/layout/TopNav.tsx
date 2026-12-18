@@ -58,6 +58,8 @@ export function TopNav() {
   const [query, setQuery] = useState('')
   const { data } = usePortfolio()
   const logoSrc = data?.profile?.photo || '/laymp.jpg'
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showMore, setShowMore] = useState(false)
 
   useEffect(() => {
     const onSectionChange = (e: Event) =>
@@ -76,11 +78,17 @@ export function TopNav() {
     navigate(q ? `/projects?q=${encodeURIComponent(q)}` : '/projects')
   }
 
+  const NAV_ITEMS_VISIBLE = 3
+  const visibleItems = showMore
+    ? NAV_ITEMS
+    : NAV_ITEMS.slice(0, NAV_ITEMS_VISIBLE)
+
   return (
     <>
+
       {/* Top bar */}
       <header className="shrink-0 z-50 bg-secondary border-b border-border">
-        <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 sm:gap-3 px-3">
+        <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 sm:gap-3 px-3 relative">
           <Logo src={logoSrc} />
 
           <form onSubmit={submitSearch} className="flex-1 min-w-0 max-w-[280px]" role="search">
@@ -97,46 +105,62 @@ export function TopNav() {
             </label>
           </form>
 
-          <nav className="hidden md:flex items-stretch h-full ml-2" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => {
-              const active = isActivePath(location.pathname, item, activeSection)
-              const Icon = item.icon
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 min-w-[64px] xl:min-w-[80px] px-1 h-full text-[11px] leading-none transition-colors',
-                    active
-                      ? 'text-primary font-semibold after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-primary'
-                      : 'text-secondary-text font-medium hover:text-primary',
-                  )}
-                >
-                  <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="whitespace-nowrap">{item.label}</span>
-                </Link>
-              )
-            })}
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className={cn(
+              'md:hidden p-2 rounded-[6px] hover:bg-elevated',
+              'absolute left-3 top-1/2 -translate-y-1/2'
+            )}
+            aria-label="Open menu"
+          >
+            <svg className="w-5 h-5 stroke-[1.5]" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </button>
 
-            <div className="flex flex-col items-center justify-center gap-0.5 min-w-[64px] xl:min-w-[80px] h-full text-[11px] font-medium text-secondary-text">
-              <ThemeToggle />
-            </div>
-
-            <Link
-              to="/"
-              className="flex flex-col items-center justify-center gap-0.5 min-w-[64px] xl:min-w-[80px] px-1 h-full text-[11px] font-medium text-secondary-text hover:text-primary"
-            >
-              <span className="flex items-center gap-0.5">
-                <img
-                  src={logoSrc}
-                  alt=""
-                  className="w-[24px] h-[24px] rounded-full object-cover border border-border"
-                />
-                <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <span>Me</span>
-            </Link>
+          <nav
+            className={cn('md:hidden fixed bottom-0 inset-x-0 z-50 bg-secondary border-t border-border overflow-x-auto', mobileMenuOpen ? '' : 'opacity-0 pointer-events-none')}
+            aria-label="Mobile navigation"
+          >
+            <ul className="flex items-stretch min-w-max">
+              {visibleItems.map((item) => {
+                const active = isActivePath(location.pathname, item, activeSection)
+                const Icon = item.icon
+                return (
+                  <li key={item.to} className="flex-1">
+                    <Link
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'relative flex flex-col items-center justify-center gap-0.5 min-w-[68px] px-2 py-2 text-[10px] leading-none transition-colors min-h-[52px]',
+                        active
+                          ? 'text-primary font-semibold'
+                          : 'text-secondary-text font-medium hover:text-primary',
+                      )}
+                    >
+                      <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                      <span className="whitespace-nowrap">{item.label}</span>
+                      {active && (
+                        <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-primary" aria-hidden="true" />
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+              {showMore ? null : (
+                <li key="more" className="flex-1">
+                  <Link
+                    to="/"
+                    onClick={() => setShowMore(!showMore)}
+                    className="flex items-center justify-center gap-1 px-2 py-1 rounded hover:bg-elevated text-secondary-text text-[10px]"
+                  >
+                    <span className="w-3 h-3 stroke-[1.5]">{showMore ? '▲' : '▼'}</span>
+                    <span>Show more</span>
+                  </Link>
+                </li>
+              )}
+            </ul>
           </nav>
 
           <div className="ml-auto md:hidden flex items-center gap-1">
@@ -152,38 +176,62 @@ export function TopNav() {
         </div>
       </header>
 
-      {/* Mobile bottom navigation */}
+      {/* Mobile bottom navigation overlay */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-secondary border-t border-border overflow-x-auto"
-        aria-label="Mobile navigation"
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden md:block"
+        onClick={() => setMobileMenuOpen(false)}
+        aria-label="Mobile navigation overlay"
       >
-        <ul className="flex items-stretch min-w-max">
-          {NAV_ITEMS.map((item) => {
-            const active = isActivePath(location.pathname, item, activeSection)
-            const Icon = item.icon
-            return (
-              <li key={item.to} className="flex-1">
-                <Link
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 min-w-[68px] px-2 py-2 text-[10px] leading-none transition-colors min-h-[52px]',
-                    active
-                      ? 'text-primary font-semibold'
-                      : 'text-secondary-text font-medium hover:text-primary',
-                  )}
-                >
-                  <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="whitespace-nowrap">{item.label}</span>
-                  {active ? (
-                    <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-primary" aria-hidden="true" />
-                  ) : null}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
       </nav>
+
+      {/* Mobile navigation drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 bg-bg overflow-y-auto">
+          <div className="flex min-h-screen flex-col items-center justify-center pt-8">
+            <nav className="flex flex-col w-full gap-4">
+              {visibleItems.map((item) => {
+                const active = isActivePath(location.pathname, item, activeSection)
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={cn(
+                      'flex items-center gap-3 px-4 py-2 rounded text-[14px] font-medium text-secondary-text hover:text-primary transition-colors',
+                      active ? 'text-primary font-semibold' : ''
+                    )}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                )
+              })}
+              {showMore ? null : (
+                <Link
+                  to="/"
+                  onClick={() => setShowMore(!showMore)}
+                  className="flex items-center justify-center gap-1 px-4 py-2 rounded text-[11px] text-secondary-text hover:text-primary"
+                >
+                  <span className="w-3 h-3 stroke-[1.5]">{showMore ? '▲' : '▼'}</span>
+                  <span>Show less</span>
+                </Link>
+              )}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      <div className="ml-auto md:hidden flex items-center gap-1">
+        <ThemeToggle />
+        <Link to="/" aria-label="Profile" className="p-1">
+          <img
+            src={logoSrc}
+            alt=""
+            className="w-[26px] h-[26px] rounded-full object-cover border border-border"
+          />
+        </Link>
+      </div>
     </>
   )
 }
