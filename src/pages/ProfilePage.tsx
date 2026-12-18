@@ -54,18 +54,12 @@ export function ProfilePage() {
       <div className="card overflow-hidden">
         {/* Cover banner */}
         <div className="relative h-[140px] sm:h-[200px] bg-elevated overflow-hidden">
-          {profile.coverImage ? (
-            <img
-              src={profile.coverImage}
-              alt=""
-              className="w-full h-full object-cover object-[20%_40%]"
-              loading="eager"
-            />
-          ) : loading ? (
-            <div className="w-full h-full bg-elevated animate-pulse" />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-r from-[rgb(var(--accent-rgb)/0.2)] via-elevated to-[rgb(var(--accent-rgb)/0.1)]" />
-          )}
+          <img
+            src={profile.coverImage || '/images/db550c7e-668f-451d-9476-963f6293821b.png'}
+            alt=""
+            className="w-full h-full object-cover object-[20%_40%]"
+            loading="eager"
+          />
         </div>
 
         <div className="px-4 sm:px-6 pb-5">
