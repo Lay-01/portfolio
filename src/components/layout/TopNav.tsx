@@ -51,6 +51,8 @@ function isActivePath(pathname: string, item: NavItem, activeSection: string | n
   return pathname === '/' && activeSection === item.section
 }
 
+// Desktop: fixed top navigation bar (LinkedIn style)
+// Mobile: bottom navigation bar + drawer
 export function TopNav() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -77,15 +79,91 @@ export function TopNav() {
     navigate(q ? `/projects?q=${encodeURIComponent(q)}` : '/projects')
   }
 
+  // Desktop navigation links visible on md: and up
+  const desktopNavItems = NAV_ITEMS
+
+  // Mobile: only first 3 items in bottom bar, rest in drawer
+  const mobileBottomItems = NAV_ITEMS.slice(0, 3)
+  const mobileDrawerItems = NAV_ITEMS
+
   return (
     <>
-      {/* Bottom navigation bar — LinkedIn style, always visible */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-border"
+      {/* Desktop: fixed top navigation bar */}
+      <header
+        className="md:fixed top-0 left-0 right-0 z-50 bg-bg border-b border-border"
         aria-label="Main navigation"
       >
-        <ul className="flex items-stretch justify-between px-4 py-2 md:px-6">
-          {NAV_ITEMS.map((item) => {
+        <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 sm:gap-3 px-3">
+          <Logo src={logoSrc} />
+
+          <form
+            onSubmit={submitSearch}
+            className="flex-1 min-w-0 max-w-[280px] md:max-w-full rounded-[4px] bg-[var(--search-bg)] px-3"
+            role="search"
+          >
+            <label className="flex items-center gap-2 h-[34px]">
+              <Search size={16} strokeWidth={1.5} className="shrink-0 text-secondary-text" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search projects, skills…"
+                aria-label="Search"
+                className="w-full bg-transparent text-[14px] text-primary placeholder:text-muted focus:outline-none"
+              />
+            </label>
+          </form>
+
+          <nav className="hidden md:flex items-stretch h-full ml-2">
+            {desktopNavItems.map((item) => {
+              const active = isActivePath(location.pathname, item, activeSection)
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
+                    active ? 'text-primary font-semibold' : ''
+                  )}
+                >
+                  <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="whitespace-nowrap">{item.label}</span>
+                  {active && (
+                    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-0.5 bg-primary rounded-2D"/>
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              to="/"
+              aria-label="Profile"
+              className="relative flex items-center gap-2 px-3 py-1.5 rounded text-[12px] font-medium text-secondary-text hover:text-primary"
+            >
+              <img
+                src={logoSrc}
+                alt=""
+                className="w-[28px] h-[28px] rounded-full object-cover border border-border"
+              />
+              <span>Me</span>
+              <ChevronDown size={10} strokeWidth={1.5} className="ml-1 text-xs text-secondary-text" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile: bottom navigation bar */}
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-border"
+        aria-label="Mobile navigation"
+      >
+        <ul className="flex items-stretch justify-between px-4 py-2">
+          {mobileBottomItems.map((item) => {
             const active = isActivePath(location.pathname, item, activeSection)
             const Icon = item.icon
             return (
@@ -110,13 +188,12 @@ export function TopNav() {
         </ul>
       </nav>
 
-      {/* Top bar hidden — LinkedIn mobile style has no top nav */}
-      {/* Mobile menu drawer for admin panel access */}
+      {/* Mobile drawer for remaining nav items */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 overflow-y-auto">
           <div className="p-6 pt-12">
             <nav className="flex flex-col w-full gap-4">
-              {NAV_ITEMS.map((item) => {
+              {mobileDrawerItems.map((item) => {
                 const active = isActivePath(location.pathname, item, activeSection)
                 const Icon = item.icon
                 return (
@@ -145,16 +222,33 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Profile image on right of bottom nav */}
-      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-10 px-4">
-        <div className="relative">
+      {/* Hamburger menu for mobile */}
+      <button
+        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        className="md:hidden p-2 rounded-[6px] hover:bg-elevated"
+        aria-label="Open menu"
+      >
+        <svg className="w-5 h-5 stroke-[1.5]" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+
+      {/* Profile image on right of desktop header */}
+      <div className="md:ml-auto flex items-center gap-2">
+        <ThemeToggle />
+        <Link
+          to="/"
+          aria-label="Profile"
+          className="relative flex items-center gap-2 px-3 py-1.5 rounded text-[12px] font-medium text-secondary-text hover:text-primary"
+        >
           <img
             src={logoSrc}
-            alt="Profile photo"
-            className="w-[40px] h-[40px] rounded-full object-cover border border-border bg-secondary"
+            alt=""
+            className="w-[28px] h-[28px] rounded-full object-cover border border-border"
           />
-          <ChevronDown size={12} strokeWidth={1.5} className="absolute -top-0.5 right-0 text-secondary-text" />
-        </div>
+          <span>Me</span>
+          <ChevronDown size={10} strokeWidth={1.5} className="ml-1 text-xs text-secondary-text" />
+        </Link>
       </div>
     </>
   )
