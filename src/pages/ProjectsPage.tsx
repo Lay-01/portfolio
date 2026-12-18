@@ -53,7 +53,7 @@ export function ProjectsPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
         {filtered.map((p) => (
           <ProjectCard key={p.id} project={p} onView={() => setSelected(p)} />
         ))}
@@ -75,7 +75,7 @@ export function ProjectsPage() {
 function ProjectCard({ project, onView }: { project: any; onView: () => void }) {
   return (
     <div className="border border-border bg-secondary rounded-[8px] overflow-hidden hover:border-accent/50 transition-colors flex flex-col">
-      <div className="h-[140px] sm:h-auto sm:aspect-[16/10] bg-elevated relative overflow-hidden flex items-center justify-center">
+      <div className="h-[110px] sm:h-auto sm:aspect-[16/9] bg-elevated relative overflow-hidden flex items-center justify-center">
         {project.image ? (
           <img src={project.image} alt={project.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
@@ -85,28 +85,28 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
           </div>
         )}
       </div>
-      <div className="p-3.5 flex-1 flex flex-col">
-        <span className="text-[11px] font-semibold tracking-wider uppercase text-muted">{project.category}</span>
-        <h3 className="text-[15px] font-semibold text-primary mt-1 mb-1.5">{project.title}</h3>
-        <p className="text-[12.5px] text-secondary-text leading-relaxed mb-3 flex-1">{project.description}</p>
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {project.stack.map((s: string) => (
-            <span key={s} className="text-[11px] font-medium px-2 py-1 rounded-[4px] bg-elevated border border-border text-secondary-text">
+      <div className="p-3 flex-1 flex flex-col">
+        <span className="text-[10px] font-semibold tracking-wider uppercase text-muted">{project.category}</span>
+        <h3 className="text-[14px] font-semibold text-primary mt-1 mb-1">{project.title}</h3>
+        <p className="text-[12px] text-secondary-text leading-snug mb-2.5 flex-1 line-clamp-3">{project.description}</p>
+        <div className="flex flex-wrap gap-1 mb-3">
+          {project.stack.slice(0, 3).map((s: string) => (
+            <span key={s} className="text-[10px] font-medium px-1.5 py-0.5 rounded-[4px] bg-elevated border border-border text-secondary-text">
               {s}
             </span>
           ))}
         </div>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row gap-1.5">
           {project.liveDemo ? (
-            <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full sm:flex-1 justify-center">
+            <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full sm:flex-1 justify-center text-[12px] py-1.5 px-2">
               Live Demo <Icon name="external-link" size="chip" />
             </a>
           ) : (
-            <span className="btn-secondary w-full sm:flex-1 justify-center opacity-60 text-center">
-              <Icon name="shield-alert" size="chip" className="mr-1.5 shrink-0" /> Code link coming soon
+            <span className="btn-secondary w-full sm:flex-1 justify-center opacity-60 text-center text-[12px] py-1.5 px-2">
+              <Icon name="shield-alert" size="chip" className="mr-1 shrink-0" /> Code coming soon
             </span>
           )}
-          <button onClick={onView} className="btn-primary w-full sm:flex-1 justify-center">
+          <button onClick={onView} className="btn-primary w-full sm:flex-1 justify-center text-[12px] py-1.5 px-2">
             View Details
           </button>
         </div>
