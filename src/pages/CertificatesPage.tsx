@@ -54,7 +54,7 @@ export function CertificatesPage({ stacked = false }: { stacked?: boolean } = {}
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
         {list.map((c: any) => (
           <CertificateCard key={c.id} cert={c} onView={() => setOpenCert(c)} />
         ))}
@@ -88,13 +88,13 @@ function CertificateCard({ cert, onView }: { cert: any; onView: () => void }) {
           <span className="text-[12px] font-semibold text-white">View certificate</span>
         </div>
       </div>
-      <div className="p-3 flex-1 flex flex-col">
-        <h4 className="text-[14px] font-semibold text-primary leading-snug">{cert.title}</h4>
-        <div className="mt-1 text-[12px] text-muted">
+      <div className="p-2 sm:p-3 flex-1 flex flex-col">
+        <h4 className="text-[12px] sm:text-[14px] font-semibold text-primary leading-snug">{cert.title}</h4>
+        <div className="mt-1 text-[10px] sm:text-[12px] text-muted">
           {cert.kind === 'technical' ? 'Technical Certificate' : 'Award / Non-Technical'}
         </div>
-        <div className="mt-3 flex items-center gap-1.5">
-          <button onClick={onView} className="btn-secondary w-full justify-center">
+        <div className="mt-2 sm:mt-3 flex items-center gap-1.5">
+          <button onClick={onView} className="btn-secondary w-full justify-center text-[12px] sm:text-[14px]">
             View Certificate
           </button>
         </div>
