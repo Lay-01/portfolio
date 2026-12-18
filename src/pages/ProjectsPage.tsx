@@ -53,7 +53,7 @@ export function ProjectsPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {filtered.map((p) => (
           <ProjectCard key={p.id} project={p} onView={() => setSelected(p)} />
         ))}
@@ -75,7 +75,7 @@ export function ProjectsPage() {
 function ProjectCard({ project, onView }: { project: any; onView: () => void }) {
   return (
     <div className="border border-border bg-secondary rounded-[8px] overflow-hidden hover:border-accent/50 transition-colors flex flex-col">
-      <div className="aspect-[16/10] bg-elevated relative overflow-hidden flex items-center justify-center">
+      <div className="h-[140px] sm:h-auto sm:aspect-[16/10] bg-elevated relative overflow-hidden flex items-center justify-center">
         {project.image ? (
           <img src={project.image} alt={project.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
@@ -85,10 +85,10 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
           </div>
         )}
       </div>
-      <div className="p-4 flex-1 flex flex-col">
+      <div className="p-3.5 flex-1 flex flex-col">
         <span className="text-[11px] font-semibold tracking-wider uppercase text-muted">{project.category}</span>
-        <h3 className="text-[16px] font-semibold text-primary mt-1 mb-1.5">{project.title}</h3>
-        <p className="text-[13px] text-secondary-text leading-relaxed mb-3 flex-1">{project.description}</p>
+        <h3 className="text-[15px] font-semibold text-primary mt-1 mb-1.5">{project.title}</h3>
+        <p className="text-[12.5px] text-secondary-text leading-relaxed mb-3 flex-1">{project.description}</p>
         <div className="flex flex-wrap gap-1.5 mb-4">
           {project.stack.map((s: string) => (
             <span key={s} className="text-[11px] font-medium px-2 py-1 rounded-[4px] bg-elevated border border-border text-secondary-text">
