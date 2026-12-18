@@ -79,7 +79,7 @@ export function ContactPage() {
             <button
               type="submit"
               disabled={status === 'sending'}
-              className={cn('btn-primary', status === 'sending' && 'opacity-80 pointer-events-none')}
+              className={cn('btn-primary w-full sm:w-auto', status === 'sending' && 'opacity-80 pointer-events-none')}
             >
               {status === 'sending' ? 'Sending…' : 'Send Message'}
             </button>

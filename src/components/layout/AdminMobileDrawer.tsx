@@ -40,7 +40,7 @@ export function AdminMobileDrawer({ isOpen, onClose }: AdminMobileDrawerProps) {
             animate={{ translateX: 0 }}
             exit={{ translateX: '-100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed left-0 top-[48px] bottom-0 w-[280px] max-w-[85vw] z-[70] bg-elevated border-r border-border lg:hidden overflow-y-auto"
+            className="fixed left-0 top-[60px] bottom-0 w-[280px] max-w-[85vw] z-[70] bg-elevated border-r border-border lg:hidden overflow-y-auto"
           >
             <div className="px-4 py-3">
               <div className="flex items-center justify-between mb-4">

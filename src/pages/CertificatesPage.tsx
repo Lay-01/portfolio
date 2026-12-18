@@ -54,7 +54,7 @@ export function CertificatesPage({ stacked = false }: { stacked?: boolean } = {}
         ))}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 items-stretch">
         {list.map((c: any) => (
           <CertificateCard key={c.id} cert={c} onView={() => setOpenCert(c)} />
         ))}
@@ -78,7 +78,7 @@ function CertificateCard({ cert, onView }: { cert: any; onView: () => void }) {
     <article className="border border-border bg-elevated rounded-[8px] overflow-hidden cursor-pointer hover:border-accent/50 transition-colors flex flex-col">
       <div className="aspect-[4/3] bg-secondary relative overflow-hidden">
         {cert.image ? (
-          <img src={cert.image} alt={cert.title} className="w-full h-full object-cover" loading="lazy" />
+          <img src={cert.image} alt={cert.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <Icon name="image" size="display" className="text-muted" />
@@ -106,9 +106,9 @@ function CertificateCard({ cert, onView }: { cert: any; onView: () => void }) {
 function CertificatePreview({ cert, onClose }: { cert: any; onClose: () => void }) {
   return (
     <div className="p-4 sm:p-5 space-y-4">
-      <div className="border border-border rounded-[8px] bg-elevated overflow-hidden flex items-center justify-center min-h-[320px]">
+      <div className="border border-border rounded-[8px] bg-elevated overflow-hidden flex items-center justify-center min-h-[220px] sm:min-h-[320px]">
         {cert.image ? (
-          <img src={cert.image} alt={cert.title} className="max-w-full max-h-[420px] object-contain" />
+          <img src={cert.image} alt={cert.title} className="max-w-full max-h-[50vh] sm:max-h-[420px] object-contain" decoding="async" />
         ) : (
           <div className="text-center px-6 py-10">
             <Icon name="file-text" size="display" className="mx-auto mb-3 text-muted" />

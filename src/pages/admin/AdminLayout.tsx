@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { AdminSidebar } from '../../components/layout/AdminSidebar'
 import { AdminMobileHeader } from '../../components/layout/AdminMobileHeader'
 import { AdminMobileDrawer } from '../../components/layout/AdminMobileDrawer'
+import { cn } from '../../lib/utils'
 
 export function AdminLayout() {
   const location = useLocation()
@@ -23,10 +24,12 @@ export function AdminLayout() {
         <AdminMobileDrawer isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
         <main
-          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-background relative z-10 lg:ml-[240px]"
-          style={{ marginLeft: sidebarCollapsed ? '72px' : '240px' }}
+          className={cn(
+            'flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-background relative z-10 ml-0',
+            sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[240px]'
+          )}
         >
-          <div className="max-w-[1400px] mx-auto px-5 py-6 sm:px-6 lg:px-8">
+          <div className="max-w-[1400px] mx-auto px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
             <Outlet context={{ location }} />
           </div>
         </main>

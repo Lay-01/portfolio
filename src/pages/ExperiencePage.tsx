@@ -35,7 +35,7 @@ function ExperienceItem({ exp }: { exp: any }) {
     <div className="flex gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex-shrink-0">
         {exp.logo ? (
-          <img src={exp.logo} alt={`${exp.company} logo`} className="w-[48px] h-[48px] rounded-[4px] object-cover border border-border" />
+          <img src={exp.logo} alt={`${exp.company} logo`} className="w-[48px] h-[48px] rounded-[4px] object-cover border border-border" loading="lazy" decoding="async" />
         ) : (
           <div className="w-[48px] h-[48px] rounded-[4px] border border-border bg-elevated flex items-center justify-center">
             <Building2 size={22} strokeWidth={1.5} className="text-secondary-text" aria-hidden="true" />

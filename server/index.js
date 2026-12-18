@@ -3,6 +3,8 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import { Pool } from 'pg'
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'crypto'
+import { readFile } from 'fs/promises'
+import path from 'path'
 
 dotenv.config()
 
@@ -184,11 +186,26 @@ const PORTFOLIO_KEYS = new Set([
   'contactLinks',
 ])
 
+// Short in-memory cache so warm instances skip the DB round trip.
+// Invalidated on every admin write so edits show up immediately.
+const PORTFOLIO_CACHE_TTL = 30_000
+let portfolioCache = null
+
+function clearPortfolioCache() {
+  portfolioCache = null
+}
+
 app.get('/api/portfolio', async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=10, stale-while-revalidate=60')
   try {
+    if (portfolioCache && Date.now() - portfolioCache.at < PORTFOLIO_CACHE_TTL) {
+      res.json(portfolioCache.data)
+      return
+    }
     const result = await pool.query('SELECT key, value FROM portfolio_content')
     const out = {}
     for (const row of result.rows) out[row.key] = row.value
+    portfolioCache = { data: out, at: Date.now() }
     res.json(out)
   } catch (err) {
     console.error('portfolio fetch failed', err)
@@ -220,6 +237,7 @@ app.put('/api/admin/portfolio/:key', requireAuth, async (req, res) => {
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
       [key, JSON.stringify(value)]
     )
+    clearPortfolioCache()
     res.json({ ok: true })
   } catch (err) {
     console.error('portfolio save failed', err)
@@ -232,6 +250,7 @@ app.delete('/api/admin/portfolio/:key', requireAuth, async (req, res) => {
   if (!PORTFOLIO_KEYS.has(key)) return res.status(404).json({ error: 'Unknown key' })
   try {
     await pool.query('DELETE FROM portfolio_content WHERE key = $1', [key])
+    clearPortfolioCache()
     res.json({ ok: true })
   } catch (err) {
     console.error('portfolio delete failed', err)
@@ -278,6 +297,7 @@ app.put('/api/admin/images/*splat', requireAuth, async (req, res) => {
        ON CONFLICT (name) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data, updated_at = now()`,
       [name, contentType || 'application/octet-stream', buf]
     )
+    imageCache.delete(name)
     res.json({ ok: true, name, size: buf.length })
   } catch (err) {
     console.error('image upload failed', err)
@@ -290,6 +310,7 @@ app.delete('/api/admin/images/*splat', requireAuth, async (req, res) => {
   if (!name) return res.status(400).json({ error: 'Invalid image name' })
   try {
     const result = await pool.query('DELETE FROM images WHERE name = $1', [name])
+    imageCache.delete(name)
     if (!result.rowCount) return res.status(404).json({ error: 'Image not found' })
     res.json({ ok: true })
   } catch (err) {
@@ -730,19 +751,78 @@ async function seedPortfolioContent() {
 // routes and before the JSON 404 so API behaviour is unchanged.
 // =====================
 
+const IMAGE_CACHE_MAX_ENTRIES = 40
+const IMAGE_CACHE_MAX_BYTES = 16 * 1024 * 1024
+const imageCache = new Map() // name -> { data, contentType, etag }
+let imageCacheBytes = 0
+
+function cacheImage(name, entry) {
+  if (entry.data.length > IMAGE_CACHE_MAX_BYTES) return
+  while (imageCache.size >= IMAGE_CACHE_MAX_ENTRIES || imageCacheBytes + entry.data.length > IMAGE_CACHE_MAX_BYTES) {
+    const oldest = imageCache.keys().next().value
+    if (oldest === undefined) break
+    imageCacheBytes -= imageCache.get(oldest).data.length
+    imageCache.delete(oldest)
+  }
+  imageCache.set(name, entry)
+  imageCacheBytes += entry.data.length
+}
+
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next()
   if (req.path.startsWith('/api')) return next()
   const name = sanitizeImageName(req.path)
   if (!name) return next()
+
+  const send = ({ data, contentType, etag }) => {
+    res.set('Content-Type', contentType)
+    res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+    res.set('ETag', etag)
+    res.set('Content-Length', data.length)
+    if (req.headers['if-none-match'] === etag) {
+      res.status(304).end()
+      return
+    }
+    res.end(req.method === 'HEAD' ? undefined : data)
+  }
+
+  const cached = imageCache.get(name)
+  if (cached) {
+    send(cached)
+    return
+  }
+
   pool.query('SELECT data, content_type FROM images WHERE name = $1', [name])
     .then((result) => {
-      if (!result.rows.length) return next()
-      const { data, content_type } = result.rows[0]
-      res.set('Content-Type', content_type)
-      res.set('Cache-Control', 'no-store')
-      res.set('Content-Length', data.length)
-      res.end(data)
+      if (result.rows.length) {
+        const { data, content_type } = result.rows[0]
+        const entry = {
+          data,
+          contentType: content_type,
+          etag: `"${createHash('sha1').update(data).digest('hex')}"`,
+        }
+        cacheImage(name, entry)
+        send(entry)
+        return
+      }
+      // Fallback: serve a bundled static file from public/ (local dev).
+      readFile(path.join(process.cwd(), 'public', name))
+        .then((file) => {
+          const ext = path.extname(name).toLowerCase()
+          const mime = {
+            '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+            '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+            '.jfif': 'image/jpeg', '.ico': 'image/x-icon',
+          }[ext] || 'application/octet-stream'
+          const entry = {
+            data: file,
+            contentType: mime,
+            etag: `"${createHash('sha1').update(file).digest('hex')}"`,
+          }
+          cacheImage(name, entry)
+          send(entry)
+        })
+        .catch(() => next())
     })
     .catch((err) => {
       console.error('image serve failed', err)

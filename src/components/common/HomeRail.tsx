@@ -113,6 +113,8 @@ function ExperienceCard() {
                   src={exp.logo}
                   alt={`${exp.company} logo`}
                   className="w-[36px] h-[36px] rounded-[4px] object-cover border border-border shrink-0"
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className="w-[36px] h-[36px] rounded-[4px] border border-border bg-elevated flex items-center justify-center shrink-0">

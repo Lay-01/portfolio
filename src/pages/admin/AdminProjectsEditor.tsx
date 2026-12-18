@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { apiCall, savePortfolio } from '../_adminApi'
-import { SectionHeader, inputClass, Field, ImageField, SaveButton, AddButton, DeleteButton, LoadingBlock, ErrorBlock } from './ui'
+import {
+  EditorPage, inputClass, Field, ImageField, ItemCard, LoadingBlock, ErrorBlock,
+  useSavedFlag, moveItem,
+} from './ui'
 
 interface ProjectItem {
   id: string
@@ -27,6 +30,7 @@ export function AdminProjectsEditor() {
   const [categories, setCategories] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [saved, flashSaved] = useSavedFlag()
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -63,8 +67,18 @@ export function AdminProjectsEditor() {
   const change = (idx: number, field: keyof ProjectItem, value: string | null) =>
     setItems((prev) => prev.map((i, j) => (j === idx ? { ...i, [field]: value } : i)))
 
+  const removeItem = (idx: number) => {
+    if (!window.confirm(`Delete project "${items[idx].title || 'Untitled'}"?`)) return
+    setItems((prev) => prev.filter((_, j) => j !== idx))
+  }
+
   const save = async () => {
-    setSaveError(null); setSaving(true)
+    setSaveError(null)
+    if (items.some((i) => !i.title.trim())) {
+      setSaveError('Give every project a title before saving.')
+      return
+    }
+    setSaving(true)
     try {
       const payload = items.map((i) => ({
         ...i,
@@ -80,7 +94,8 @@ export function AdminProjectsEditor() {
         sourceCode: i.sourceCode?.trim() || null,
       }))
       await savePortfolio('projects', payload)
-      window.location.reload()
+      setItems((prev) => prev.map((i) => ({ ...i, category: (i.category || '').trim() || 'Web Applications' })))
+      flashSaved()
     } catch (err: unknown) { setSaveError((err as Error).message || 'Save failed') }
     finally { setSaving(false) }
   }
@@ -104,68 +119,92 @@ export function AdminProjectsEditor() {
       },
     ])
 
-  if (loading) return LoadingBlock({ label: 'Loading projects…' })
-  if (error) return ErrorBlock({ message: error })
+  if (loading) return <LoadingBlock label="Loading projects…" />
+  if (error) return <ErrorBlock message={error} />
 
   const categoryOptions = Array.from(new Set([
     ...categories,
+    'Web Applications',
+    'AI & Automation',
     ...items.map((i) => i.category).filter(Boolean),
   ]))
 
   return (
-    <div className="p-6 space-y-6">
-      <SectionHeader title="Edit Projects" subtitle="Add, edit, or remove portfolio projects." actions={<SaveButton onClick={save} saving={saving} />} />
-      {saveError && <ErrorBlock message={saveError} />}
-      <AddButton onClick={addProject} label="Add project" />
-      {items.map((item, idx) => (
-        <div key={item.id || idx} className="rounded-[8px] border border-border bg-elevated p-4 space-y-3">
-          <div className="flex justify-end">
-            <DeleteButton onClick={() => setItems((prev) => prev.filter((_, j) => j !== idx))} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Title">
-              <input value={item.title || ''} onChange={(e) => change(idx, 'title', e.target.value)} className={inputClass} />
+    <EditorPage
+      title="Edit Projects"
+      subtitle="Add, edit, reorder or remove portfolio projects."
+      saving={saving}
+      onSave={save}
+      saved={saved}
+      saveError={saveError}
+      onAdd={addProject}
+      addLabel="Add project"
+    >
+      {items.length === 0 ? (
+        <p className="text-sm text-muted">No projects yet. Use &quot;Add project&quot; to create one.</p>
+      ) : null}
+
+      <div className="space-y-2.5">
+        {items.map((item, idx) => (
+          <ItemCard
+            key={item.id || idx}
+            title={item.title}
+            subtitle={item.category}
+            index={idx}
+            total={items.length}
+            defaultOpen={item.id.startsWith('new_') || items.length === 1}
+            onMoveUp={idx > 0 ? () => setItems((prev) => moveItem(prev, idx, -1)) : undefined}
+            onMoveDown={idx < items.length - 1 ? () => setItems((prev) => moveItem(prev, idx, 1)) : undefined}
+            onDelete={() => removeItem(idx)}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Title">
+                <input value={item.title || ''} onChange={(e) => change(idx, 'title', e.target.value)} placeholder="Project name" className={inputClass} />
+              </Field>
+              <Field label="Category">
+                <select value={item.category || ''} onChange={(e) => change(idx, 'category', e.target.value)} className={inputClass}>
+                  {categoryOptions.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field label="Short description" hint="Shown on the project card.">
+              <textarea value={item.description || ''} onChange={(e) => change(idx, 'description', e.target.value)} rows={3} className={`${inputClass} resize-y`} />
             </Field>
-            <Field label="Category">
-              <select value={item.category || ''} onChange={(e) => change(idx, 'category', e.target.value)} className={inputClass}>
-                {categoryOptions.length === 0 && <option value="Web Applications">Web Applications</option>}
-                {categoryOptions.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Overview" hint="Shown in the details popup.">
+                <textarea value={item.overview || ''} onChange={(e) => change(idx, 'overview', e.target.value)} rows={3} className={`${inputClass} resize-y`} />
+              </Field>
+              <Field label="Problem">
+                <textarea value={item.problem || ''} onChange={(e) => change(idx, 'problem', e.target.value)} rows={3} className={`${inputClass} resize-y`} />
+              </Field>
+            </div>
+            <Field label="Development approach">
+              <textarea value={item.approach || ''} onChange={(e) => change(idx, 'approach', e.target.value)} rows={2} className={`${inputClass} resize-y`} />
             </Field>
-          </div>
-          <Field label="Description">
-            <textarea value={item.description || ''} onChange={(e) => change(idx, 'description', e.target.value)} rows={3} className={`${inputClass} resize-none`} />
-          </Field>
-          <Field label="Overview">
-            <textarea value={item.overview || ''} onChange={(e) => change(idx, 'overview', e.target.value)} rows={3} className={`${inputClass} resize-none`} />
-          </Field>
-          <Field label="Problem">
-            <textarea value={item.problem || ''} onChange={(e) => change(idx, 'problem', e.target.value)} rows={2} className={`${inputClass} resize-none`} />
-          </Field>
-          <Field label="Development approach">
-            <textarea value={item.approach || ''} onChange={(e) => change(idx, 'approach', e.target.value)} rows={2} className={`${inputClass} resize-none`} />
-          </Field>
-          <Field label="Features (comma separated)">
-            <input value={item.features || ''} onChange={(e) => change(idx, 'features', e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Stack (comma separated)">
-            <input value={item.stack || ''} onChange={(e) => change(idx, 'stack', e.target.value)} className={inputClass} placeholder="HTML5, CSS, JavaScript" />
-          </Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Live demo URL">
-              <input value={item.liveDemo || ''} onChange={(e) => change(idx, 'liveDemo', e.target.value || null)} className={inputClass} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Key features" hint="Separate features with commas.">
+                <textarea value={item.features || ''} onChange={(e) => change(idx, 'features', e.target.value)} rows={2} className={`${inputClass} resize-y`} placeholder="Responsive design, Login system" />
+              </Field>
+              <Field label="Technology stack" hint="Separate items with commas.">
+                <textarea value={item.stack || ''} onChange={(e) => change(idx, 'stack', e.target.value)} rows={2} className={`${inputClass} resize-y`} placeholder="HTML5, CSS, JavaScript" />
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Live demo URL">
+                <input value={item.liveDemo || ''} onChange={(e) => change(idx, 'liveDemo', e.target.value || null)} placeholder="https://…" className={inputClass} />
+              </Field>
+              <Field label="Source code URL">
+                <input value={item.sourceCode || ''} onChange={(e) => change(idx, 'sourceCode', e.target.value || null)} placeholder="https://github.com/…" className={inputClass} />
+              </Field>
+            </div>
+            <Field label="Project image">
+              <ImageField value={item.image} onChange={(v) => change(idx, 'image', v)} folder="projects" />
             </Field>
-            <Field label="Source code URL">
-              <input value={item.sourceCode || ''} onChange={(e) => change(idx, 'sourceCode', e.target.value || null)} className={inputClass} />
-            </Field>
-          </div>
-          <Field label="Project image">
-            <ImageField value={item.image} onChange={(v) => change(idx, 'image', v)} folder="projects" />
-          </Field>
-        </div>
-      ))}
-    </div>
+          </ItemCard>
+        ))}
+      </div>
+    </EditorPage>
   )
 }

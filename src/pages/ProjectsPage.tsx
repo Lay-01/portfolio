@@ -77,7 +77,7 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
     <div className="border border-border bg-secondary rounded-[8px] overflow-hidden hover:border-accent/50 transition-colors flex flex-col">
       <div className="aspect-[16/10] bg-elevated relative overflow-hidden flex items-center justify-center">
         {project.image ? (
-          <img src={project.image} alt={project.title} className="w-full h-full object-cover" loading="lazy" />
+          <img src={project.image} alt={project.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
           <div className="text-center px-4">
             <div className="text-[13px] font-medium text-muted mb-1">Screenshot coming soon</div>
@@ -96,17 +96,17 @@ function ProjectCard({ project, onView }: { project: any; onView: () => void }) 
             </span>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           {project.liveDemo ? (
-            <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="btn-secondary flex-1 justify-center">
+            <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full sm:flex-1 justify-center">
               Live Demo <Icon name="external-link" size="chip" />
             </a>
           ) : (
-            <span className="btn-secondary flex-1 justify-center opacity-60">
-              <Icon name="shield-alert" size="chip" className="mr-1.5" /> Code link coming soon
+            <span className="btn-secondary w-full sm:flex-1 justify-center opacity-60 text-center">
+              <Icon name="shield-alert" size="chip" className="mr-1.5 shrink-0" /> Code link coming soon
             </span>
           )}
-          <button onClick={onView} className="btn-primary flex-1 justify-center">
+          <button onClick={onView} className="btn-primary w-full sm:flex-1 justify-center">
             View Details
           </button>
         </div>

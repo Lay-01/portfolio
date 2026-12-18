@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { apiCall, savePortfolio } from '../_adminApi'
-import { SectionHeader, inputClass, Field, ImageField, SaveButton, LoadingBlock, ErrorBlock } from './ui'
+import {
+  EditorPage, inputClass, Field, ImageField, LoadingBlock, ErrorBlock, useSavedFlag,
+} from './ui'
 
 export function AdminProfileEditor() {
-  const navigate = useNavigate()
   const [data, setData] = useState<any>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [saved, flashSaved] = useSavedFlag()
   const [error, setError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(() => {
     apiCall<{ profile: any }>('/api/portfolio/profile')
@@ -16,64 +18,90 @@ export function AdminProfileEditor() {
       .catch((err: unknown) => { setError((err as Error).message || 'Failed to load'); setLoading(false) })
   }, [])
 
+  const setField = (key: string, value: unknown) => setData((prev: any) => ({ ...prev, [key]: value }))
+
   const save = async () => {
-    setError(null); setSaving(true)
+    setSaveError(null)
+    if (!String(data.name || '').trim()) {
+      setSaveError('Name cannot be empty.')
+      return
+    }
+    setSaving(true)
     try {
       const payload = {
         ...data,
+        name: String(data.name || '').trim(),
         openToWork: data.openToWork === true || data.openToWork === 'true',
       }
       await savePortfolio('profile', payload)
-      navigate('/admin')
-    }
-    catch (err: unknown) { setError((err as Error).message || 'Save failed') }
+      setData(payload)
+      flashSaved()
+    } catch (err: unknown) { setSaveError((err as Error).message || 'Save failed') }
     finally { setSaving(false) }
   }
 
-  if (loading) return LoadingBlock({ label: 'Loading profile…' })
-  if (error) return ErrorBlock({ message: error })
+  if (loading) return <LoadingBlock label="Loading profile…" />
+  if (error) return <ErrorBlock message={error} />
 
   return (
-    <div className="p-6 space-y-6 max-w-2xl">
-      <SectionHeader title="Edit Profile" />
-      <SaveButton onClick={save} saving={saving} />
-      <div className="space-y-4">
-        {[
-          { key: 'name', label: 'Name', required: true },
-          { key: 'handle', label: 'Handle' },
-          { key: 'headline', label: 'Headline' },
-          { key: 'intro', label: 'Intro', type: 'textarea' },
-          { key: 'location', label: 'Location' },
-          { key: 'email', label: 'Email', type: 'email' },
-          { key: 'availability', label: 'Availability' },
-          { key: 'availabilityDetails', label: 'Availability Details' },
-          { key: 'openToWork', label: 'Open to Work (true/false)' },
-        ].map((f) => (
-          <div key={f.key} className="space-y-1">
-            <label className="block text-xs font-medium text-secondary-text">{f.label}</label>
-            {f.key === 'openToWork' ? (
-              <select
-                value={data.openToWork === false || data.openToWork === 'false' ? 'false' : 'true'}
-                onChange={(e) => setData({ ...data, openToWork: e.target.value === 'true' })}
-                className={inputClass}
-              >
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
-            ) : f.type === 'textarea' ? (
-              <textarea value={data[f.key] || ''} onChange={(e) => setData({...data, [f.key]: e.target.value})} rows={3} className={`${inputClass} resize-none`} />
-            ) : (
-              <input type={f.type || 'text'} value={data[f.key] || ''} onChange={(e) => setData({...data, [f.key]: e.target.value})} className={inputClass} />
-            )}
-          </div>
-        ))}
-        <Field label="Profile photo">
-          <ImageField value={data.photo || null} onChange={(v) => setData({ ...data, photo: v })} folder="profile" />
+    <EditorPage
+      title="Edit Profile"
+      subtitle="Your name, intro, contact and photos."
+      saving={saving}
+      onSave={save}
+      saved={saved}
+      saveError={saveError}
+    >
+      <div className="max-w-3xl space-y-4 rounded-[10px] border border-border bg-elevated p-3 sm:p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Name">
+            <input value={data.name || ''} onChange={(e) => setField('name', e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Handle" hint="Shown under your headline, e.g. @laymankad.">
+            <input value={data.handle || ''} onChange={(e) => setField('handle', e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+        <Field label="Headline" hint="Short line under your name.">
+          <input value={data.headline || ''} onChange={(e) => setField('headline', e.target.value)} className={inputClass} />
         </Field>
-        <Field label="Cover image">
-          <ImageField value={data.coverImage || null} onChange={(v) => setData({ ...data, coverImage: v })} folder="profile" />
+        <Field label="Intro">
+          <textarea value={data.intro || ''} onChange={(e) => setField('intro', e.target.value)} rows={3} className={`${inputClass} resize-y`} />
         </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Location">
+            <input value={data.location || ''} onChange={(e) => setField('location', e.target.value)} placeholder="City, State" className={inputClass} />
+          </Field>
+          <Field label="Email">
+            <input type="email" value={data.email || ''} onChange={(e) => setField('email', e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Availability label" hint="Shown in the green badge, e.g. Open to Work.">
+            <input value={data.availability || ''} onChange={(e) => setField('availability', e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Availability details" hint="Short list of roles, e.g. Full Stack · Freelance.">
+            <input value={data.availabilityDetails || ''} onChange={(e) => setField('availabilityDetails', e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+        <Field label="Open to work" hint="Shows or hides the availability badge on your profile.">
+          <select
+            value={data.openToWork === false || data.openToWork === 'false' ? 'false' : 'true'}
+            onChange={(e) => setField('openToWork', e.target.value === 'true')}
+            className={`${inputClass} sm:max-w-xs`}
+          >
+            <option value="true">Yes — show badge</option>
+            <option value="false">No — hide badge</option>
+          </select>
+        </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Profile photo">
+            <ImageField value={data.photo || null} onChange={(v) => setField('photo', v)} folder="profile" />
+          </Field>
+          <Field label="Cover image" hint="Banner at the top of your profile.">
+            <ImageField value={data.coverImage || null} onChange={(v) => setField('coverImage', v)} folder="profile" />
+          </Field>
+        </div>
       </div>
-    </div>
+    </EditorPage>
   )
 }

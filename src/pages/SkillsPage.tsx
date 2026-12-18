@@ -36,7 +36,7 @@ export function SkillsPage() {
                 {categorySkills.map((s) => (
                   <span key={s.id} className="chip">
                     {s.icon ? (
-                      <img src={s.icon} alt="" className="w-4 h-4" />
+                      <img src={s.icon} alt="" className="w-4 h-4" loading="lazy" decoding="async" />
                     ) : null}
                     {s.name}
                   </span>

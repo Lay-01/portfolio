@@ -97,7 +97,7 @@ export interface ContactLinks {
   github: string
 }
 
-interface PortfolioData {
+export interface PortfolioData {
   profile: Profile | null
   education: Education[] | null
   projects: Project[] | null
@@ -111,7 +111,7 @@ interface PortfolioData {
   contactLinks: ContactLinks | null
 }
 
-const FALLBACK: PortfolioData = {
+export const FALLBACK: PortfolioData = {
   profile: {
     name: 'Lay Mankad',
     handle: '@laymankad',
@@ -183,18 +183,55 @@ const FALLBACK: PortfolioData = {
   contactLinks: { email: 'laymankad02@gmail.com', linkedin: 'https://www.linkedin.com/in/lay-mankad/', github: 'https://github.com/laymankad' },
 }
 
+// Shared module-level cache: every component that calls usePortfolio()
+// reuses one fetch instead of each firing its own request.
+const CACHE_TTL = 15_000
+let cachedData: PortfolioData | null = null
+let cachedAt = 0
+let inflight: Promise<PortfolioData> | null = null
+
+function loadPortfolio(): Promise<PortfolioData> {
+  if (cachedData && Date.now() - cachedAt < CACHE_TTL) {
+    return Promise.resolve(cachedData)
+  }
+  if (!inflight) {
+    inflight = fetch('/api/portfolio')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then((json) => {
+        cachedData = json as PortfolioData
+        cachedAt = Date.now()
+        return cachedData
+      })
+      .finally(() => {
+        inflight = null
+      })
+  }
+  return inflight
+}
+
+export function invalidatePortfolioCache() {
+  cachedData = null
+  cachedAt = 0
+}
+
 export function usePortfolio() {
-  const [data, setData] = useState<PortfolioData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<PortfolioData | null>(cachedData)
+  const [loading, setLoading] = useState(!cachedData)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/portfolio')
-      .then((res) => res.json())
+    if (cachedData) {
+      setData(cachedData)
+      setLoading(false)
+    }
+    loadPortfolio()
       .then((json) => {
         if (!cancelled) {
-          setData(json as PortfolioData)
+          setData(json)
           setLoading(false)
         }
       })
@@ -208,6 +245,10 @@ export function usePortfolio() {
   }, [])
 
   return { data, loading, error }
+}
+
+export function preloadPortfolio() {
+  return loadPortfolio().catch(() => null)
 }
 
 export async function savePortfolio(key: string, value: unknown) {
@@ -224,4 +265,5 @@ export async function savePortfolio(key: string, value: unknown) {
     const err = await res.json().catch(() => ({}))
     throw new Error(err.error || `HTTP ${res.status}`)
   }
+  invalidatePortfolioCache()
 }

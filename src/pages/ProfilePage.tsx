@@ -1,9 +1,18 @@
 import { useState, useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { GraduationCap, MapPin, Mail } from 'lucide-react'
+import { GraduationCap, MapPin, Mail, MessageSquare, Send } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { ICON_MAP } from '../lib/icons'
 import { usePortfolio } from '../hooks/usePortfolio'
+import { Modal } from '../components/ui/Modal'
+import { buildUrl } from './_adminApi'
+
+// Production uses the small optimized cover (served as a static file).
+// Local dev proxies /images to the API server, which may not have the new
+// file yet, so dev keeps the original DB-backed image path.
+const DEFAULT_COVER = import.meta.env.DEV
+  ? '/images/db550c7e-668f-451d-9476-963f6293821b.png'
+  : '/images/profile-cover.jpg'
 
 function SocialIcon({ name, size = 'chip' }: { name: string; size?: 'chip' | number }) {
   const Comp = ICON_MAP[name]
@@ -24,6 +33,8 @@ export function ProfilePage() {
   })()
 
   const [activeTab, setActiveTab] = useState<TabKey>(hashTab)
+  const [messageOpen, setMessageOpen] = useState(false)
+  const [messageStatus, setMessageStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const prefersReducedMotion = useReducedMotion()
   const transDuration = prefersReducedMotion ? 0 : 0.18
   const { data, loading } = usePortfolio()
@@ -35,6 +46,40 @@ export function ProfilePage() {
     data?.contactLinks?.linkedin ||
     'https://www.linkedin.com/in/lay-mankad/'
   const stats = data ? { projects: (data.projects || []).length, internships: (data.experience || []).filter((e: any) => (e.type || '').toLowerCase().includes('intern')).length, certificates: (data.certificates || []).length } : { projects: 0, internships: 0, certificates: 0 }
+
+  const submitMessage = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (messageStatus === 'sending' || messageStatus === 'sent') return
+    const form = e.currentTarget as HTMLFormElement
+    const fd = new FormData(form)
+    const name = ((fd.get('name') as string) || '').trim()
+    const email = ((fd.get('email') as string) || '').trim()
+    const message = ((fd.get('message') as string) || '').trim()
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!name || !message || !emailRe.test(email)) {
+      setMessageStatus('error')
+      return
+    }
+    setMessageStatus('sending')
+    try {
+      const res = await fetch(buildUrl('/api/contact'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject: 'Profile message', message }),
+      })
+      if (!res.ok) throw new Error('Failed')
+      setMessageStatus('sent')
+      form.reset()
+    } catch {
+      setMessageStatus('error')
+    }
+  }
+
+  const closeMessage = () => {
+    // Keep the sent state for this page session: one message per visit.
+    setMessageOpen(false)
+    if (messageStatus === 'error') setMessageStatus('idle')
+  }
 
   useEffect(() => {
     const onHash = () => {
@@ -55,10 +100,20 @@ export function ProfilePage() {
         {/* Cover banner */}
         <div className="relative h-[140px] sm:h-[200px] bg-elevated overflow-hidden">
           <img
-            src={profile.coverImage || '/images/db550c7e-668f-451d-9476-963f6293821b.png'}
+            src={profile.coverImage || DEFAULT_COVER}
             alt=""
             className="w-full h-full object-cover object-[20%_40%]"
             loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            onError={(e) => {
+              const img = e.currentTarget
+              const original = '/images/db550c7e-668f-451d-9476-963f6293821b.png'
+              if (img.dataset.fallback !== '1' && img.src !== original) {
+                img.dataset.fallback = '1'
+                img.src = original
+              }
+            }}
           />
         </div>
 
@@ -70,6 +125,8 @@ export function ProfilePage() {
                   src={profile.photo}
                   alt="Profile photo of Lay Mankad"
                   className="w-[110px] h-[110px] sm:w-[144px] sm:h-[144px] rounded-full object-cover border-[4px] border-secondary bg-secondary"
+                  loading="eager"
+                  decoding="async"
                 />
               ) : (
                 <div
@@ -78,18 +135,27 @@ export function ProfilePage() {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
               <a
                 href={linkedInUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary"
+                className="btn-primary flex-1 sm:flex-none whitespace-nowrap"
               >
                 Let&apos;s Connect
               </a>
-              <a href="mailto:laymankad02@gmail.com" className="btn-secondary">
+              <a href="mailto:laymankad02@gmail.com" className="btn-secondary flex-1 sm:flex-none whitespace-nowrap">
                 Email
               </a>
+              {/* Quick message popup */}
+              <button
+                type="button"
+                onClick={() => setMessageOpen(true)}
+                className="btn-secondary flex-1 sm:flex-none whitespace-nowrap"
+              >
+                <MessageSquare size={15} strokeWidth={1.5} aria-hidden="true" />
+                Message
+              </button>
             </div>
           </div>
 
@@ -113,25 +179,25 @@ export function ProfilePage() {
           </div>
 
           {/* Info grid */}
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-            <div className="flex items-center gap-2">
-              <GraduationCap size={16} strokeWidth={1.5} className="text-muted shrink-0" aria-hidden="true" />
-              <span className="text-[13px] text-primary">
+          <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
+            <div className="flex items-start sm:items-center gap-2 min-w-0">
+              <GraduationCap size={16} strokeWidth={1.5} className="text-muted shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+              <span className="text-[13px] text-primary leading-relaxed min-w-0 break-words">
                 {education.length > 0
                   ? education.map((e) => `${e.degree}${e.field ? ` (${e.field})` : ''}${e.institution ? ` · ${e.institution}` : ''}`).join('  |  ')
                   : 'MSc Computer Science (Pursuing) · GLS University, Ahmedabad (BCA)'}
               </span>
             </div>
             {profile.email ? (
-              <a href={`mailto:${profile.email}`} className="flex items-center gap-2 text-[13px] text-accent hover:underline">
-                <Mail size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
-                {profile.email}
+              <a href={`mailto:${profile.email}`} className="flex items-start sm:items-center gap-2 text-[13px] text-accent hover:underline min-w-0">
+                <Mail size={15} strokeWidth={1.5} className="shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                <span className="break-all">{profile.email}</span>
               </a>
             ) : null}
           </div>
 
           {/* Socials + stats */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {socialLinks.map((s) => (
                 <a
@@ -147,10 +213,10 @@ export function ProfilePage() {
                 </a>
               ))}
             </div>
-            <div className="flex items-center gap-4 flex-wrap text-[13px]">
-              <span className="text-secondary-text"><strong className="font-semibold text-primary">{stats.projects}+</strong> Projects</span>
-              <span className="text-secondary-text"><strong className="font-semibold text-primary">{stats.internships}</strong> Internships</span>
-              <span className="text-secondary-text"><strong className="font-semibold text-primary">{stats.certificates}+</strong> Certificates</span>
+            <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-[13px]">
+              <span className="text-secondary-text whitespace-nowrap"><strong className="font-semibold text-primary">{stats.projects}+</strong> Projects</span>
+              <span className="text-secondary-text whitespace-nowrap"><strong className="font-semibold text-primary">{stats.internships}</strong> Internships</span>
+              <span className="text-secondary-text whitespace-nowrap"><strong className="font-semibold text-primary">{stats.certificates}+</strong> Certificates</span>
             </div>
           </div>
         </div>
@@ -308,6 +374,118 @@ export function ProfilePage() {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Message chat box popup */}
+      <Modal isOpen={messageOpen} onClose={closeMessage} title="Message Lay" maxW="max-w-sm">
+        <div className="flex flex-col bg-bg">
+          {/* Chat messages */}
+          <div className="p-3 space-y-2.5 min-h-[130px] max-h-[44vh] overflow-y-auto">
+            <div className="flex items-start gap-2">
+              <span className="w-7 h-7 rounded-full bg-[var(--accent-solid)] text-white text-[10px] font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                LM
+              </span>
+              <div className="rounded-[12px] rounded-tl-[4px] bg-elevated border border-border px-3 py-2 text-[13px] text-primary leading-relaxed">
+                Hi! Send me a message and I&apos;ll get back to you by email.
+              </div>
+            </div>
+            {messageStatus === 'sent' ? (
+              <div className="flex items-start gap-2">
+                <span className="w-7 h-7 rounded-full bg-[var(--accent-solid)] text-white text-[10px] font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                  LM
+                </span>
+                <div className="rounded-[12px] rounded-tl-[4px] bg-elevated border border-border px-3 py-2 text-[13px] text-primary leading-relaxed">
+                  Thanks! Your message was sent.
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Composer */}
+          {messageStatus !== 'sent' ? (
+            <form onSubmit={submitMessage} className="border-t border-border p-3 space-y-2 bg-secondary" noValidate>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  name="name"
+                  type="text"
+                  placeholder="Your name"
+                  aria-label="Your name"
+                  required
+                  disabled={messageStatus === 'sending'}
+                  className="input !min-h-[38px] !py-2 text-[13px]"
+                />
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  aria-label="Your email"
+                  required
+                  disabled={messageStatus === 'sending'}
+                  className="input !min-h-[38px] !py-2 text-[13px]"
+                />
+              </div>
+              <div className="flex items-end gap-2">
+                <textarea
+                  name="message"
+                  rows={2}
+                  placeholder="Type your message…"
+                  aria-label="Your message"
+                  required
+                  disabled={messageStatus === 'sending'}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault()
+                      e.currentTarget.form?.requestSubmit()
+                    }
+                  }}
+                  className="input !min-h-[44px] py-2 text-[13px] resize-none flex-1"
+                />
+                <button
+                  type="submit"
+                  disabled={messageStatus === 'sending'}
+                  className="btn-primary !min-h-[44px] !px-3 shrink-0"
+                  aria-label="Send message"
+                >
+                  {messageStatus === 'sending' ? (
+                    <span className="text-[11px]">…</span>
+                  ) : (
+                    <Send size={16} strokeWidth={1.5} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {messageStatus === 'error' ? (
+                <p className="text-[12px] text-[#F43F5E]">Please fill in all fields correctly before sending.</p>
+              ) : (
+                <p className="text-[11px] text-muted">Press Enter to send · one message per visit.</p>
+              )}
+            </form>
+          ) : (
+            <div className="border-t border-border p-3 space-y-2 bg-secondary">
+              <div className="flex items-end gap-2 opacity-60">
+                <textarea
+                  rows={2}
+                  disabled
+                  value=""
+                  readOnly
+                  placeholder="Message sent"
+                  aria-label="Message sent"
+                  className="input !min-h-[44px] py-2 text-[13px] resize-none flex-1"
+                />
+                <button
+                  type="button"
+                  disabled
+                  className="btn-primary !min-h-[44px] !px-3 shrink-0"
+                  aria-label="Message sent"
+                >
+                  <Send size={16} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+              <p className="text-[11px] text-muted text-center">
+                Only one message can be sent per visit. Reload the page to send another.
+              </p>
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   Award,
@@ -8,6 +8,7 @@ import {
   Home,
   Layers,
   Menu,
+  MoreHorizontal,
   Search,
   Send,
   Trophy,
@@ -35,6 +36,11 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 const MOBILE_VISIBLE_COUNT = 3
+const DESKTOP_PRIMARY_PATHS = ['/', '/skills', '/experience', '/projects']
+const desktopPrimaryItems = DESKTOP_PRIMARY_PATHS
+  .map((path) => NAV_ITEMS.find((item) => item.to === path))
+  .filter((item): item is NavItem => !!item)
+const desktopMoreItems = NAV_ITEMS.filter((item) => !DESKTOP_PRIMARY_PATHS.includes(item.to))
 
 function Logo({ src }: { src: string }) {
   return (
@@ -44,6 +50,7 @@ function Logo({ src }: { src: string }) {
           src={src}
           alt="Lay Mankad"
           className="h-[34px] w-[34px] rounded-[4px] object-cover border border-border bg-elevated"
+          decoding="async"
         />
       ) : (
         <span className="h-[34px] w-[34px] rounded-[4px] border border-border bg-elevated block animate-pulse" />
@@ -65,6 +72,11 @@ export function TopNav() {
   const { data } = usePortfolio()
   const logoSrc = data?.profile?.photo || ''
   const [showMore, setShowMore] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const isMoreActive = desktopMoreItems.some((item) =>
+    isActivePath(location.pathname, item, activeSection)
+  )
 
   useEffect(() => {
     const onSectionChange = (e: Event) =>
@@ -75,7 +87,27 @@ export function TopNav() {
 
   useEffect(() => {
     if (location.pathname === '/') setActiveSection(null)
+    setMoreOpen(false)
+    setShowMore(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [moreOpen])
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -108,14 +140,14 @@ export function TopNav() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects, skills…"
                 aria-label="Search"
-                className="w-full bg-transparent text-[14px] text-primary placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-[14px] text-primary placeholder:text-muted focus:outline-none"
               />
             </label>
           </form>
 
-          {/* Desktop navigation */}
+          {/* Desktop navigation — primary links + More dropdown */}
           <nav className="hidden md:flex items-stretch h-full ml-2" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => {
+            {desktopPrimaryItems.map((item) => {
               const active = isActivePath(location.pathname, item, activeSection)
               const Icon = item.icon
               return (
@@ -136,6 +168,56 @@ export function TopNav() {
                 </Link>
               )
             })}
+
+            <div className="relative flex items-center" ref={moreRef}>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                className={cn(
+                  'relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
+                  isMoreActive || moreOpen ? 'text-primary font-semibold' : ''
+                )}
+              >
+                <MoreHorizontal size={20} strokeWidth={1.5} aria-hidden="true" />
+                <span className="whitespace-nowrap">More</span>
+                {isMoreActive && !moreOpen && (
+                  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-0.5 bg-primary rounded-full" />
+                )}
+              </button>
+
+              {moreOpen && (
+                <div
+                  role="menu"
+                  aria-label="More pages"
+                  className="absolute right-0 top-full mt-1 w-[210px] card p-1.5 shadow-xl z-50"
+                >
+                  {desktopMoreItems.map((item) => {
+                    const active = isActivePath(location.pathname, item, activeSection)
+                    const Icon = item.icon
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        role="menuitem"
+                        onClick={() => setMoreOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] transition-colors min-h-[40px]',
+                          active
+                            ? 'bg-active text-primary font-semibold'
+                            : 'text-secondary-text font-medium hover:bg-elevated hover:text-primary'
+                        )}
+                      >
+                        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -150,6 +232,7 @@ export function TopNav() {
                   src={logoSrc}
                   alt=""
                   className="w-[28px] h-[28px] rounded-full object-cover border border-border"
+                  decoding="async"
                 />
               ) : (
                 <span className="w-[28px] h-[28px] rounded-full border border-border bg-elevated block animate-pulse" />
@@ -160,13 +243,13 @@ export function TopNav() {
         </div>
       </header>
 
-      {/* Mobile bottom navigation — 3 icons + 3-line "More" */}
+      {/* Mobile bottom navigation — 3 icons + "More" expands a second row */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-border"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-border pb-[env(safe-area-inset-bottom)]"
         aria-label="Mobile navigation"
       >
         <ul className="flex items-stretch justify-between px-2 py-1.5">
-          {mobileItems.map((item) => {
+          {NAV_ITEMS.slice(0, MOBILE_VISIBLE_COUNT).map((item) => {
             const active = isActivePath(location.pathname, item, activeSection)
             const Icon = item.icon
             return (
@@ -175,7 +258,7 @@ export function TopNav() {
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded text-[10px] text-secondary-text',
+                    'relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded text-[10px] text-secondary-text min-h-[48px]',
                     active ? 'text-primary font-semibold' : 'font-medium hover:text-primary'
                   )}
                 >
@@ -196,7 +279,7 @@ export function TopNav() {
                 onClick={() => setShowMore((v) => !v)}
                 aria-expanded={showMore}
                 aria-label={showMore ? 'Show fewer links' : 'Show more links'}
-                className="w-full flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded text-[10px] font-medium text-secondary-text hover:text-primary"
+                className="w-full flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded text-[10px] font-medium text-secondary-text hover:text-primary min-h-[48px]"
               >
                 <Menu size={20} strokeWidth={1.5} aria-hidden="true" />
                 <span>{showMore ? 'Less' : 'More'}</span>
@@ -204,6 +287,30 @@ export function TopNav() {
             </li>
           )}
         </ul>
+        {showMore && hasHiddenItems && (
+          <ul className="grid grid-cols-4 gap-0.5 px-2 pt-1 pb-2 border-t border-border">
+            {mobileItems.slice(MOBILE_VISIBLE_COUNT).map((item) => {
+              const active = isActivePath(location.pathname, item, activeSection)
+              const Icon = item.icon
+              return (
+                <li key={item.to} className="min-w-0">
+                  <Link
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setShowMore(false)}
+                    className={cn(
+                      'flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded text-[10px] text-secondary-text min-h-[44px]',
+                      active ? 'text-primary font-semibold bg-active' : 'font-medium hover:text-primary'
+                    )}
+                  >
+                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <span className="truncate max-w-full w-full text-center">{item.label}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </nav>
     </>
   )
