@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Section } from '../components/common/Section'
 import { usePortfolio } from '../hooks/usePortfolio'
@@ -6,7 +6,13 @@ import { cn } from '../lib/utils'
 import { Modal } from '../components/ui/Modal'
 import { Icon } from '../lib/icons'
 
-export function ProjectsPage() {
+export function ProjectsPage({ carousel = false }: { carousel?: boolean } = {}) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const slide = (dir: 1 | -1) => {
+    const el = trackRef.current
+    if (!el) return
+    el.scrollBy({ left: dir * (el.clientWidth * 0.9), behavior: 'smooth' })
+  }
   const [searchParams] = useSearchParams()
   const query = (searchParams.get('q') ?? '').trim().toLowerCase()
   const [filter, setFilter] = useState('All')
@@ -53,11 +59,49 @@ export function ProjectsPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
-        {filtered.map((p) => (
-          <ProjectCard key={p.id} project={p} onView={() => setSelected(p)} />
-        ))}
-      </div>
+      {carousel ? (
+        <div className="relative">
+          {filtered.length > 3 ? (
+            <div className="flex justify-end gap-2 mb-2">
+              <button
+                type="button"
+                onClick={() => slide(-1)}
+                aria-label="Previous projects"
+                className="w-8 h-8 rounded-full border border-border bg-elevated text-secondary-text hover:text-primary hover:bg-active flex items-center justify-center"
+              >
+                <Icon name="chevron-left" size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => slide(1)}
+                aria-label="Next projects"
+                className="w-8 h-8 rounded-full border border-border bg-elevated text-secondary-text hover:text-primary hover:bg-active flex items-center justify-center"
+              >
+                <Icon name="chevron-right" size={16} />
+              </button>
+            </div>
+          ) : null}
+          <div
+            ref={trackRef}
+            className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {filtered.map((p) => (
+              <div
+                key={p.id}
+                className="snap-start shrink-0 w-full sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]"
+              >
+                <ProjectCard project={p} onView={() => setSelected(p)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+          {filtered.map((p) => (
+            <ProjectCard key={p.id} project={p} onView={() => setSelected(p)} />
+          ))}
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="border border-border rounded-[8px] bg-elevated p-8 text-center text-sm text-muted">

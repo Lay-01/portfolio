@@ -22,7 +22,7 @@ interface StackSection {
 const SECTIONS: StackSection[] = [
   { id: 'profile', render: () => <ProfilePage /> },
   { id: 'skills', render: () => <SkillsPage /> },
-  { id: 'projects', render: () => <ProjectsPage /> },
+  { id: 'projects', render: () => <ProjectsPage carousel /> },
   { id: 'experience', render: () => <ExperiencePage /> },
   { id: 'extracurricular', render: () => <ExtracurricularsPage /> },
   { id: 'certificates', render: () => <CertificatesPage stacked /> },
