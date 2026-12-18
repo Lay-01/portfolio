@@ -51,8 +51,7 @@ function isActivePath(pathname: string, item: NavItem, activeSection: string | n
   return pathname === '/' && activeSection === item.section
 }
 
-// Desktop: fixed top navigation bar (LinkedIn style)
-// Mobile: bottom navigation bar + drawer
+// Mobile: bottom navigation bar with 3 visible icons + "more" toggle
 export function TopNav() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -61,6 +60,7 @@ export function TopNav() {
   const { data } = usePortfolio()
   const logoSrc = data?.profile?.photo || '/laymp.jpg'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showMore, setShowMore] = useState(false)
 
   useEffect(() => {
     const onSectionChange = (e: Event) =>
@@ -79,91 +79,19 @@ export function TopNav() {
     navigate(q ? `/projects?q=${encodeURIComponent(q)}` : '/projects')
   }
 
-  // Desktop navigation links visible on md: and up
-  const desktopNavItems = NAV_ITEMS
-
-  // Mobile: only first 3 items in bottom bar, rest in drawer
-  const mobileBottomItems = NAV_ITEMS.slice(0, 3)
-  const mobileDrawerItems = NAV_ITEMS
+  // Always show first 3 items, rest hidden until "more" clicked
+  const NAV_ITEMS_VISIBLE = 3
+  const visibleItems = showMore ? NAV_ITEMS : NAV_ITEMS.slice(0, NAV_ITEMS_VISIBLE)
 
   return (
     <>
-      {/* Desktop: fixed top navigation bar */}
-      <header
-        className="md:fixed top-0 left-0 right-0 z-50 bg-bg border-b border-border"
-        aria-label="Main navigation"
-      >
-        <div className="mx-auto flex h-[52px] max-w-[1128px] items-center gap-2 sm:gap-3 px-3">
-          <Logo src={logoSrc} />
-
-          <form
-            onSubmit={submitSearch}
-            className="flex-1 min-w-0 max-w-[280px] md:max-w-full rounded-[4px] bg-[var(--search-bg)] px-3"
-            role="search"
-          >
-            <label className="flex items-center gap-2 h-[34px]">
-              <Search size={16} strokeWidth={1.5} className="shrink-0 text-secondary-text" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, skills…"
-                aria-label="Search"
-                className="w-full bg-transparent text-[14px] text-primary placeholder:text-muted focus:outline-none"
-              />
-            </label>
-          </form>
-
-          <nav className="hidden md:flex items-stretch h-full ml-2">
-            {desktopNavItems.map((item) => {
-              const active = isActivePath(location.pathname, item, activeSection)
-              const Icon = item.icon
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded text-[11px] font-medium text-secondary-text hover:text-primary transition-colors',
-                    active ? 'text-primary font-semibold' : ''
-                  )}
-                >
-                  <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="whitespace-nowrap">{item.label}</span>
-                  {active && (
-                    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-0.5 bg-primary rounded-2D"/>
-                  )}
-                </Link>
-              )
-            })}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Link
-              to="/"
-              aria-label="Profile"
-              className="relative flex items-center gap-2 px-3 py-1.5 rounded text-[12px] font-medium text-secondary-text hover:text-primary"
-            >
-              <img
-                src={logoSrc}
-                alt=""
-                className="w-[28px] h-[28px] rounded-full object-cover border border-border"
-              />
-              <span>Me</span>
-              <ChevronDown size={10} strokeWidth={1.5} className="ml-1 text-xs text-secondary-text" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile: bottom navigation bar */}
+      {/* Mobile bottom navigation bar */}
       <nav
         className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-border"
         aria-label="Mobile navigation"
       >
         <ul className="flex items-stretch justify-between px-4 py-2">
-          {mobileBottomItems.map((item) => {
+          {visibleItems.map((item) => {
             const active = isActivePath(location.pathname, item, activeSection)
             const Icon = item.icon
             return (
@@ -185,15 +113,28 @@ export function TopNav() {
               </li>
             )
           })}
+          {/* "More" toggle item */}
+          {NAV_ITEMS.length > NAV_ITEMS_VISIBLE && (
+            <li key="more" className="flex flex-col items-center gap-1 text-[10px]">
+              <Link
+                to="/"
+                onClick={() => setShowMore(!showMore)}
+                className="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded hover:bg-electric-50 text-secondary-text"
+              >
+                <span className="w-3 h-3 stroke-[1.5]">{showMore ? '▲' : '▼'}</span>
+                <span>{showMore ? 'Show less' : 'Show more'}</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
 
-      {/* Mobile drawer for remaining nav items */}
+      {/* Mobile drawer for all items when menu open */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 overflow-y-auto">
           <div className="p-6 pt-12">
             <nav className="flex flex-col w-full gap-4">
-              {mobileDrawerItems.map((item) => {
+              {NAV_ITEMS.map((item) => {
                 const active = isActivePath(location.pathname, item, activeSection)
                 const Icon = item.icon
                 return (
@@ -222,7 +163,7 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Hamburger menu for mobile */}
+      {/* Hamburger menu to open drawer */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         className="md:hidden p-2 rounded-[6px] hover:bg-elevated"
@@ -233,22 +174,16 @@ export function TopNav() {
         </svg>
       </button>
 
-      {/* Profile image on right of desktop header */}
-      <div className="md:ml-auto flex items-center gap-2">
-        <ThemeToggle />
-        <Link
-          to="/"
-          aria-label="Profile"
-          className="relative flex items-center gap-2 px-3 py-1.5 rounded text-[12px] font-medium text-secondary-text hover:text-primary"
-        >
+      {/* Profile image on right */}
+      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-10 px-4">
+        <div className="relative">
           <img
             src={logoSrc}
-            alt=""
-            className="w-[28px] h-[28px] rounded-full object-cover border border-border"
+            alt="Profile photo"
+            className="w-[40px] h-[40px] rounded-full object-cover border border-border bg-secondary"
           />
-          <span>Me</span>
-          <ChevronDown size={10} strokeWidth={1.5} className="ml-1 text-xs text-secondary-text" />
-        </Link>
+          <ChevronDown size={12} strokeWidth={1.5} className="absolute -top-0.5 right-0 text-secondary-text" />
+        </div>
       </div>
     </>
   )
