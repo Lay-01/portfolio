@@ -129,18 +129,18 @@ export function TopNav() {
 
           <form
             onSubmit={submitSearch}
-            className="flex-1 min-w-0 max-w-[280px] md:max-w-full rounded-[4px] bg-[var(--search-bg)] px-3"
+            className="flex-1 min-w-0 max-w-[160px] sm:max-w-[190px] md:max-w-[210px] rounded-[4px] bg-[var(--search-bg)] px-2"
             role="search"
           >
-            <label className="flex items-center gap-2 h-[34px]">
-              <Search size={16} strokeWidth={1.5} className="shrink-0 text-secondary-text" aria-hidden="true" />
+            <label className="flex items-center gap-1.5 h-[28px]">
+              <Search size={13} strokeWidth={1.5} className="shrink-0 text-secondary-text" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, skills…"
+                placeholder="Search…"
                 aria-label="Search"
-                className="w-full min-w-0 bg-transparent text-[14px] text-primary placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-[12px] text-primary placeholder:text-muted focus:outline-none"
               />
             </label>
           </form>
