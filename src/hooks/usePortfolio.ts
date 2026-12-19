@@ -207,7 +207,12 @@ function loadPortfolio(): Promise<PortfolioData> {
         return res.json()
       })
       .then((json) => {
-        cachedData = json as PortfolioData
+        const raw = json as Partial<PortfolioData>
+        cachedData = {
+          ...FALLBACK,
+          ...raw,
+          resume: raw.resume?.url ? raw.resume : FALLBACK.resume,
+        }
         cachedAt = Date.now()
         return cachedData
       })

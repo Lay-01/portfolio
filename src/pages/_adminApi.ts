@@ -1,3 +1,5 @@
+import { invalidatePortfolioCache } from '../hooks/usePortfolio'
+
 // Endpoints whose 401 must NOT trigger the auth redirect —
 // a failed sign-in attempt must surface its error, not reload the page.
 const NO_REDIRECT_ON_401 = ['/api/admin/login', '/api/admin/setup']
@@ -81,10 +83,12 @@ export function setupAdmin(email: string, password: string) {
 }
 
 export async function savePortfolio(key: string, value: unknown) {
-  return apiCall(`/api/admin/portfolio/${key}`, {
+  const res = await apiCall(`/api/admin/portfolio/${key}`, {
     method: 'PUT',
     body: JSON.stringify(value),
   })
+  invalidatePortfolioCache()
+  return res
 }
 
 /**
