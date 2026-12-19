@@ -18,6 +18,7 @@ const AdminExperienceEditor = lazy(() => import('./pages/admin/AdminExperienceEd
 const AdminCertificatesEditor = lazy(() => import('./pages/admin/AdminCertificatesEditor').then((m) => ({ default: m.AdminCertificatesEditor })))
 const AdminExtracurricularsEditor = lazy(() => import('./pages/admin/AdminExtracurricularsEditor').then((m) => ({ default: m.AdminExtracurricularsEditor })))
 const AdminSocialEditor = lazy(() => import('./pages/admin/AdminSocialEditor').then((m) => ({ default: m.AdminSocialEditor })))
+const AdminResumeEditor = lazy(() => import('./pages/admin/AdminResumeEditor').then((m) => ({ default: m.AdminResumeEditor })))
 
 const SkillsPage = lazy(() => import('./pages/SkillsPage').then((m) => ({ default: m.SkillsPage })))
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })))
@@ -169,6 +170,7 @@ export default function App() {
               <Route path="certificates" element={<AdminCertificatesEditor />} />
               <Route path="extracurriculars" element={<AdminExtracurricularsEditor />} />
               <Route path="social" element={<AdminSocialEditor />} />
+              <Route path="resume" element={<AdminResumeEditor />} />
             </Route>
           </Route>
           <Route element={<AppShell />}>

@@ -97,6 +97,10 @@ export interface ContactLinks {
   github: string
 }
 
+export interface Resume {
+  url: string
+}
+
 export interface PortfolioData {
   profile: Profile | null
   education: Education[] | null
@@ -109,6 +113,7 @@ export interface PortfolioData {
   extracurriculars: Extracurricular[] | null
   socialLinks: SocialLink[] | null
   contactLinks: ContactLinks | null
+  resume: Resume | null
 }
 
 export const FALLBACK: PortfolioData = {
@@ -181,6 +186,7 @@ export const FALLBACK: PortfolioData = {
     { id: 'website', name: 'Website', url: 'https://laymankad.example', label: 'laymankad.example' },
   ],
   contactLinks: { email: 'laymankad02@gmail.com', linkedin: 'https://www.linkedin.com/in/lay-mankad/', github: 'https://github.com/laymankad' },
+  resume: { url: 'https://drive.google.com/file/d/1i-f2E86Y2Ysx-c6xyBC9mASkRnpljQ7q/view?usp=drivesdk' },
 }
 
 // Shared module-level cache: every component that calls usePortfolio()

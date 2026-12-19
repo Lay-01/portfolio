@@ -41,6 +41,8 @@ export function ProfilePage() {
   const profile = data?.profile ?? { name: 'Lay Mankad', handle: '@laymankad', headline: '', intro: '', location: '', email: null, photo: '', coverImage: null, availability: '', availabilityDetails: '', openToWork: true }
   const education = data?.education ?? []
   const socialLinks = data?.socialLinks ?? []
+  const resumeUrl = (data?.resume?.url || '').trim()
+  const resumeEmail = profile.email || 'laymankad02@gmail.com'
   const linkedInUrl =
     socialLinks.find((s) => s.id === 'linkedin')?.url ||
     data?.contactLinks?.linkedin ||
@@ -364,10 +366,20 @@ export function ProfilePage() {
                 <div id="resume">
                   <h2 className="section-heading">Resume</h2>
                   <p className="text-[14px] text-secondary-text mb-4">Download the latest résumé.</p>
-                  <a href="mailto:laymankad02@gmail.com?subject=Resume%20Request" className="btn-primary w-fit">
-                    Download Resume
-                  </a>
-                  <p className="mt-4 text-[12px] text-muted">Email directly for a copy while a hosted résumé is being prepared.</p>
+                  {resumeUrl ? (
+                    <>
+                      <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-primary w-fit">
+                        Download Resume
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <a href={`mailto:${resumeEmail}?subject=Resume%20Request`} className="btn-primary w-fit">
+                        Download Resume
+                      </a>
+                      <p className="mt-4 text-[12px] text-muted">Email directly for a copy while a hosted résumé is being prepared.</p>
+                    </>
+                  )}
                 </div>
               </motion.div>
             )}

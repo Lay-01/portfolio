@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { apiCall } from '../_adminApi'
 import {
   Mail, MailOpen, Trash2, Eye, EyeOff, ArrowRight, User, FolderGit2, Wrench,
-  GraduationCap, Briefcase, Award, Users, Share2, Inbox, Archive,
+  GraduationCap, Briefcase, Award, Users, Share2, Inbox, Archive, FileText,
 } from 'lucide-react'
 import { LoadingBlock, ErrorBlock } from './ui'
 
@@ -84,6 +84,7 @@ export function AdminDashboard() {
       certificates: len(portfolio.certificates),
       extracurriculars: len(portfolio.extracurriculars),
       social: len(portfolio.socialLinks),
+      resume: portfolio.resume ? 1 : 0,
     })
   }, [])
 
@@ -183,6 +184,7 @@ export function AdminDashboard() {
     { to: '/admin/certificates', label: 'Certificates', icon: Award, count: counts.certificates },
     { to: '/admin/extracurriculars', label: 'Extracurriculars', icon: Users, count: counts.extracurriculars },
     { to: '/admin/social', label: 'Social links', icon: Share2, count: counts.social },
+    { to: '/admin/resume', label: 'Resume', icon: FileText, count: counts.resume },
     { to: '/admin/inquiries', label: 'All inquiries', icon: Mail, count: stats.total },
   ]
 

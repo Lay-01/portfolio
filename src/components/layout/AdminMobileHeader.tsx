@@ -18,6 +18,7 @@ const adminPageTitles: Record<string, string> = {
   '/admin/certificates': 'Certificates',
   '/admin/extracurriculars': 'Extracurriculars',
   '/admin/social': 'Social',
+  '/admin/resume': 'Resume',
 }
 
 export function AdminMobileHeader({ mobileOpen, setMobileOpen, location }: AdminMobileHeaderProps) {

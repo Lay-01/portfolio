@@ -19,6 +19,7 @@ const ADMIN_NAV = [
   { to: '/admin/certificates', label: 'Certificates', icon: 'award' },
   { to: '/admin/extracurriculars', label: 'Extracurriculars', icon: 'users' },
   { to: '/admin/social', label: 'Social', icon: 'share-2' },
+  { to: '/admin/resume', label: 'Resume', icon: 'file-text' },
 ]
 
 export const ADMIN_SIDEBAR_WIDTH = '240px'

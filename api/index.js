@@ -190,6 +190,7 @@ const PORTFOLIO_KEYS = new Set([
   'extracurriculars',
   'socialLinks',
   'contactLinks',
+  'resume',
 ])
 
 // Short in-memory cache so warm instances skip the DB round trip.
@@ -723,6 +724,7 @@ async function seedPortfolioContent() {
         { id: 'website', name: 'Website', url: 'https://laymankad.example', label: 'laymankad.example' },
       ],
       contactLinks: { email: 'laymankad02@gmail.com', linkedin: 'https://www.linkedin.com/in/lay-mankad/', github: 'https://github.com/laymankad' },
+      resume: { url: 'https://drive.google.com/file/d/1i-f2E86Y2Ysx-c6xyBC9mASkRnpljQ7q/view?usp=drivesdk' },
     }
 
     for (const [key, value] of Object.entries(initial)) {
