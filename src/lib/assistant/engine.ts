@@ -3,11 +3,13 @@
 
 import { CARD_TYPES, expandQuery, getContentTerms, normalizeText, stem, tokenize } from './nlp'
 import type { KnowledgeBase, KnowledgeCard } from './knowledge'
+import { TOUR_CHIP } from '../tour'
 
 export interface ReplyAction {
   label: string
   to?: string
   href?: string
+  tour?: boolean
 }
 
 export interface AssistantReply {
@@ -21,9 +23,9 @@ export interface AssistantEngine {
 }
 
 export const WELCOME_MESSAGE =
-  "Hi! I'm Lay's assistant. Ask me about projects, skills, education, experience, certificates, extracurriculars or contact details."
+  "Hi! I'm Lay's assistant. Ask me about projects, skills, education, experience, certificates, extracurriculars or contact details. Or click Portfolio tour for a guided walkthrough."
 
-export const WELCOME_CHIPS = ['Projects', 'Skills', 'Education', 'Experience', 'Contact']
+export const WELCOME_CHIPS = [TOUR_CHIP, 'Projects', 'Skills', 'Education', 'Experience', 'Contact']
 
 const MORE_CHIPS = ['Projects', 'Skills', 'Contact']
 const CHIP_LIST_LIMIT = 4
@@ -337,6 +339,12 @@ export function createEngine(kb: KnowledgeBase): AssistantEngine {
     return profileReply()
   }
 
+  const tourReply = (): AssistantReply => ({
+    text: "I can give you a guided tour of Lay's portfolio — profile, skills, projects, experience, extracurriculars, certificates and contact.",
+    chips: ['Projects', 'Skills', 'Contact'],
+    actions: [{ label: 'Start portfolio tour', tour: true }],
+  })
+
   const fallbackReply = (): AssistantReply => ({
     text: "I couldn't find an answer for that. Try asking about projects, skills, education, experience, certificates, extracurriculars or contact details.",
     chips: ['Projects', 'Skills', 'Education', 'Experience', 'Contact', 'Certificates'],
@@ -353,6 +361,11 @@ export function createEngine(kb: KnowledgeBase): AssistantEngine {
     }
     if (/^(thanks|thank you|thankyou|thx|ok thanks|great thanks)\b/.test(raw)) {
       return { text: "You're welcome! Ask me anything else about Lay.", chips: WELCOME_CHIPS }
+    }
+
+    // Portfolio tour
+    if (/\b(tour|walkthrough|walk through|show me around|guided tour)\b/.test(raw)) {
+      return tourReply()
     }
 
     const tokens = expandQuery(raw, vocabulary)

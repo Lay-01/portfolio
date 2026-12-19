@@ -6,6 +6,7 @@ import { usePortfolio } from '../../hooks/usePortfolio'
 import { buildKnowledge } from '../../lib/assistant/knowledge'
 import { createEngine, WELCOME_CHIPS, WELCOME_MESSAGE } from '../../lib/assistant/engine'
 import type { ReplyAction } from '../../lib/assistant/engine'
+import { TOUR_CHIP, TOUR_START_EVENT } from '../../lib/tour'
 
 interface ChatMessage {
   id: string
@@ -72,6 +73,11 @@ export default function AssistantPanel({ onClose }: AssistantPanelProps) {
     send(input)
   }
 
+  const startTour = () => {
+    onClose()
+    requestAnimationFrame(() => window.dispatchEvent(new Event(TOUR_START_EVENT)))
+  }
+
   return (
     <div
       className="fixed z-[65] left-2 right-2 bottom-[76px] h-[min(68vh,520px)] sm:left-auto sm:right-4 sm:bottom-4 sm:w-[360px] sm:h-[min(560px,calc(100vh-2rem))] card rounded-[12px] shadow-2xl flex flex-col overflow-hidden"
@@ -117,7 +123,16 @@ export default function AssistantPanel({ onClose }: AssistantPanelProps) {
                 {msg.actions && msg.actions.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {msg.actions.map((action) =>
-                      action.to ? (
+                      action.tour ? (
+                        <button
+                          key={action.label}
+                          type="button"
+                          onClick={startTour}
+                          className="inline-flex items-center min-h-[32px] px-3 rounded-full border border-accent text-accent text-[12px] font-semibold hover:bg-[rgb(var(--accent-rgb)/0.1)]"
+                        >
+                          {action.label}
+                        </button>
+                      ) : action.to ? (
                         <Link
                           key={action.label}
                           to={action.to}
@@ -147,7 +162,7 @@ export default function AssistantPanel({ onClose }: AssistantPanelProps) {
                       <button
                         key={chip}
                         type="button"
-                        onClick={() => send(chip)}
+                        onClick={() => (chip === TOUR_CHIP ? startTour() : send(chip))}
                         className="inline-flex items-center min-h-[32px] px-2.5 rounded-full border border-border bg-secondary text-secondary-text text-[12px] font-medium hover:text-primary hover:border-accent/60"
                       >
                         {chip}

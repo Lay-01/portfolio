@@ -96,7 +96,7 @@ export function ProfilePage() {
   return (
     <div className="w-full flex flex-col gap-2">
       {/* Intro card */}
-      <div className="card overflow-hidden">
+      <div className="card overflow-hidden" data-tour="profile">
         {/* Cover banner */}
         <div className="relative h-[140px] sm:h-[200px] bg-elevated overflow-hidden">
           <img

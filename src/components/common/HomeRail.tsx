@@ -138,7 +138,7 @@ function ExperienceCard() {
 
 export function HomeRail() {
   return (
-    <aside className="flex flex-col gap-2 lg:sticky lg:top-0" aria-label="Sidebar">
+    <aside className="hidden lg:flex flex-col gap-2 lg:sticky lg:top-0" aria-label="Sidebar">
       <MiniContactCard />
       <ExperienceCard />
     </aside>

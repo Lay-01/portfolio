@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import { TopNav } from './TopNav'
 import { AssistantWidget } from '../assistant/AssistantWidget'
+import { PortfolioTour } from '../tour/PortfolioTour'
 
 export const SIDEBAR_WIDTH = '240px'
 
@@ -20,6 +21,7 @@ export function MainLayout() {
       </div>
 
       <AssistantWidget />
+      <PortfolioTour />
     </div>
   )
 }
