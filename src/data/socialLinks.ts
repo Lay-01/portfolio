@@ -19,10 +19,16 @@ export const socialLinks: SocialLink[] = [
     label: 'github.com/laymankad',
   },
   {
+    id: 'echai',
+    name: 'eChai',
+    url: 'https://echai.ventures/founders/lay-mankad',
+    label: 'echai.ventures/founders/lay-mankad',
+  },
+  {
     id: 'website',
     name: 'Website',
-    url: 'https://laymankad.example',
-    label: 'laymankad.example',
+    url: 'https://thesocialdev.co.in/',
+    label: 'Social dev',
   },
 ]
 

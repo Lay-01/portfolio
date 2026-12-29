@@ -9,8 +9,8 @@
     "dev:client": "vite",
     "dev:server": "node server/index.js",
     "start": "node server/index.js",
-    "build": "tsc && vite build",
-    "build:vercel": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/prerender.mjs",
+    "build:vercel": "tsc && vite build && node scripts/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "vercel:dev": "vercel dev"

@@ -3,6 +3,7 @@ import { Link, Outlet, Navigate, Route, Routes, useLocation } from 'react-router
 import { ContinuousProfilePage } from './pages/ContinuousProfilePage'
 import { MainLayout } from './components/layout/MainLayout'
 import { ThemeProvider } from './hooks/useTheme'
+import seo from './data/seo.json'
 
 // Admin pages are split into their own chunks so visitors never download
 // admin code. Public secondary pages only load when opened.
@@ -27,31 +28,41 @@ const ExtracurricularsPage = lazy(() => import('./pages/ExtracurricularsPage').t
 const CertificatesPage = lazy(() => import('./pages/CertificatesPage').then((m) => ({ default: m.CertificatesPage })))
 const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })))
 
-const PAGE_META: Record<string, { title: string; desc: string }> = {
-  '/': {
-    title: 'Lay Mankad — Profile',
-    desc: 'MSc Computer Science (Full Stack Development) | Web Developer | UI/UX Enthusiast. Building scalable, user-centric web applications.',
-  },
-  '/skills': { title: 'Skills — Lay Mankad', desc: 'Frontend, backend, databases and professional skills of Lay Mankad.' },
-  '/projects': { title: 'Projects — Lay Mankad', desc: 'Selected web development and AI projects by Lay Mankad.' },
-  '/experience': { title: 'Experience — Lay Mankad', desc: 'Professional experience and internships of Lay Mankad.' },
-  '/extracurricular': { title: 'Extracurriculars — Lay Mankad', desc: 'Elocution, debate, theatre, guitar and poetry by Lay Mankad.' },
-  '/certificates': { title: 'Certificates — Lay Mankad', desc: 'Technical and non-technical certificates and awards of Lay Mankad.' },
-  '/contact': { title: 'Contact — Lay Mankad', desc: 'Get in touch with Lay Mankad for opportunities and collaborations.' },
+const PAGE_META = seo.pages as Record<string, { title: string; desc: string }>
+
+function setMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector(selector)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.setAttribute('content', content)
 }
 
 function useHeadMeta() {
   const location = useLocation()
   useEffect(() => {
-    const meta = PAGE_META[location.pathname] ?? PAGE_META['/']
+    const path = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : '/'
+    const known = Object.prototype.hasOwnProperty.call(PAGE_META, path)
+    const meta = known ? PAGE_META[path] : PAGE_META['/']
+    const canonical = `${seo.siteUrl}${known ? path : '/'}`
+
     document.title = meta.title
-    let el = document.querySelector('meta[name="description"]')
-    if (!el) {
-      el = document.createElement('meta')
-      el.setAttribute('name', 'description')
-      document.head.appendChild(el)
+    setMeta('meta[name="description"]', 'name', 'description', meta.desc)
+    setMeta('meta[property="og:title"]', 'property', 'og:title', meta.title)
+    setMeta('meta[property="og:description"]', 'property', 'og:description', meta.desc)
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonical)
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title)
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.desc)
+
+    let link = document.head.querySelector('link[rel="canonical"]')
+    if (!link) {
+      link = document.createElement('link')
+      link.setAttribute('rel', 'canonical')
+      document.head.appendChild(link)
     }
-    el.setAttribute('content', meta.desc)
+    link.setAttribute('href', canonical)
   }, [location.pathname])
 }
 

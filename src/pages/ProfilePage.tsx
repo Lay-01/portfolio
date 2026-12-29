@@ -10,9 +10,7 @@ import { buildUrl } from './_adminApi'
 // Production uses the small optimized cover (served as a static file).
 // Local dev proxies /images to the API server, which may not have the new
 // file yet, so dev keeps the original DB-backed image path.
-const DEFAULT_COVER = import.meta.env.DEV
-  ? '/images/db550c7e-668f-451d-9476-963f6293821b.png'
-  : '/images/profile-cover.jpg'
+const DEFAULT_COVER = '/images/profile-cover.jpg'
 
 function SocialIcon({ name, size = 'chip' }: { name: string; size?: 'chip' | number }) {
   const Comp = ICON_MAP[name]
@@ -110,7 +108,7 @@ export function ProfilePage() {
             decoding="async"
             onError={(e) => {
               const img = e.currentTarget
-              const original = '/images/db550c7e-668f-451d-9476-963f6293821b.png'
+              const original = '/images/profile-cover.jpg'
               if (img.dataset.fallback !== '1' && img.src !== original) {
                 img.dataset.fallback = '1'
                 img.src = original
@@ -162,7 +160,10 @@ export function ProfilePage() {
           </div>
 
           <div className="mt-4">
-            <h1 className="text-[22px] sm:text-[24px] font-semibold text-primary leading-tight">{profile.name}</h1>
+            <h1 className="text-[22px] sm:text-[24px] font-semibold text-primary leading-tight">
+              {profile.name}
+              <span className="sr-only"> — Web Developer in Bengaluru, India</span>
+            </h1>
             <p className="mt-1 text-[15px] text-primary leading-snug">{profile.headline}</p>
             <p className="mt-1 text-[13px] text-secondary-text">{profile.handle}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -268,9 +269,14 @@ export function ProfilePage() {
                 <div id="about">
                   <h2 className="section-heading">About</h2>
                   <p className="text-[14px] text-secondary-text leading-relaxed mb-4 max-w-[680px]">
-                    I’m a Computer Science postgrad specializing in Full Stack Development. I love turning ideas into
-                    practical, high-quality web solutions and continuously learning new technologies to build better
-                    products.
+                    I’m Lay Mankad, a web developer based in Bengaluru, Karnataka, India. I build responsive websites,
+                    full-stack web applications and clean user interfaces. I completed my BCA at GLS University,
+                    Ahmedabad (Gujarat) and I am pursuing my MSc in Computer Science at SRM University, Chennai.
+                  </p>
+                  <p className="text-[14px] text-secondary-text leading-relaxed mb-4 max-w-[680px]">
+                    I take freelance and full-time work across India. My services include full-stack web apps,
+                    responsive front-end development, PHP and MySQL backends, Node.js APIs, Python automation and
+                    landing pages.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {['Web Development', 'Problem Solving', 'Team Collaboration', 'Continuous Learning'].map((l) => (

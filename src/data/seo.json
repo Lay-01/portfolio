@@ -1,0 +1,33 @@
+{
+  "siteUrl": "https://www.laymankad.in",
+  "pages": {
+    "/": {
+      "title": "Lay Mankad — Web Developer in Bengaluru | Full Stack",
+      "desc": "Lay Mankad is a web developer in Bengaluru, India. Full stack projects in JavaScript, PHP, MySQL and Python. Studied in Gujarat and Chennai."
+    },
+    "/skills": {
+      "title": "Skills — Lay Mankad | Web Developer, Bengaluru",
+      "desc": "Skills of Lay Mankad, web developer in Bengaluru: HTML, CSS, JavaScript, React, Node.js, PHP, MySQL, PostgreSQL, MongoDB and Python."
+    },
+    "/projects": {
+      "title": "Projects — Lay Mankad, Web Developer in Bengaluru",
+      "desc": "Selected web development and AI projects by Lay Mankad, web developer in Bengaluru — React, Node.js, PHP, MySQL and Python work."
+    },
+    "/experience": {
+      "title": "Experience — Lay Mankad, Web Developer in India",
+      "desc": "Experience of Lay Mankad, web developer in India — internships, full-time roles and freelance web development work."
+    },
+    "/extracurricular": {
+      "title": "Extracurriculars — Lay Mankad",
+      "desc": "Elocution, debate, theatre, guitar and poetry by Lay Mankad, web developer in Bengaluru, India."
+    },
+    "/certificates": {
+      "title": "Certificates and Awards — Lay Mankad",
+      "desc": "Technical certificates and awards of Lay Mankad — web development, JavaScript, AI and public speaking achievements."
+    },
+    "/contact": {
+      "title": "Contact Lay Mankad — Web Developer, Bengaluru",
+      "desc": "Contact Lay Mankad, web developer in Bengaluru, for full stack, frontend and freelance web development work in India."
+    }
+  }
+}

@@ -120,9 +120,9 @@ export const FALLBACK: PortfolioData = {
   profile: {
     name: 'Lay Mankad',
     handle: '@laymankad',
-    headline: 'MSc Computer Science (Full Stack Development)  |  Web Developer  |  UI/UX Enthusiast',
-    intro: 'I enjoy building scalable, user-centric web applications that combine thoughtful design, robust functionality and practical problem-solving.',
-    location: 'Chennai, Tamil Nadu',
+    headline: 'MSc Computer Science (Full Stack Development) | Web Developer',
+    intro: 'Web developer based in Bengaluru, Karnataka, India. I build responsive websites and full-stack web applications with JavaScript, React, Node.js, PHP, MySQL and Python. I take freelance and full-time work across India.',
+    location: 'Bengaluru, Karnataka',
     email: 'laymankad02@gmail.com',
     photo: '/laymp.jpg',
     coverImage: null,
@@ -131,7 +131,7 @@ export const FALLBACK: PortfolioData = {
     openToWork: true,
   },
   education: [
-    { id: 'edu_1', degree: 'MSc Computer Science', field: 'Full Stack Development', institution: 'Pursuing', location: '', dates: 'Present', status: 'Pursuing', details: ['Specializing in Full Stack Development'] },
+    { id: 'edu_1', degree: 'MSc Computer Science', field: 'Full Stack Development', institution: 'SRM University, Chennai', location: 'Chennai', dates: 'Present', status: 'Pursuing', details: ['Specializing in Full Stack Development'] },
     { id: 'edu_2', degree: 'Bachelor of Computer Applications (BCA)', field: '', institution: 'GLS University, Ahmedabad', location: 'Ahmedabad', dates: '', status: 'Completed', details: [] },
   ],
   projects: [
@@ -183,7 +183,8 @@ export const FALLBACK: PortfolioData = {
   socialLinks: [
     { id: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/in/lay-mankad/', label: 'linkedin.com/in/lay-mankad' },
     { id: 'github', name: 'GitHub', url: 'https://github.com/laymankad', label: 'github.com/laymankad' },
-    { id: 'website', name: 'Website', url: 'https://laymankad.example', label: 'laymankad.example' },
+    { id: 'echai', name: 'eChai', url: 'https://echai.ventures/founders/lay-mankad', label: 'echai.ventures/founders/lay-mankad' },
+    { id: 'website', name: 'Website', url: 'https://thesocialdev.co.in/', label: 'Social dev' },
   ],
   contactLinks: { email: 'laymankad02@gmail.com', linkedin: 'https://www.linkedin.com/in/lay-mankad/', github: 'https://github.com/laymankad' },
   resume: { url: 'https://drive.google.com/file/d/1i-f2E86Y2Ysx-c6xyBC9mASkRnpljQ7q/view?usp=drivesdk' },

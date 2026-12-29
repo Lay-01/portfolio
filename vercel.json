@@ -10,6 +10,14 @@
       "maxDuration": 30
     }
   },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "myportfolio-six-smoky-12.vercel.app" }],
+      "destination": "https://www.laymankad.in/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

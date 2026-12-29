@@ -49,7 +49,7 @@ export function ContactPage() {
   }
 
   return (
-    <Section title="Contact Me" desc="Open to Full Stack, Frontend and freelance opportunities.">
+    <Section title="Contact Lay Mankad" desc="Open to Full Stack, Frontend and freelance opportunities in Bengaluru and across India.">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Contact info column */}
         <div className="lg:col-span-4 space-y-3">
