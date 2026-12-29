@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Crawler-only prerendered content. React replaces #root on mount, so hide
+   the plain static block to avoid a text flash while JS loads. */
+[data-prerender] { display: none; }
+
 :root {
   /* Dark (LinkedIn dark) */
   --bg: #000000;

@@ -88,13 +88,13 @@ function normalize(data) {
   }
 }
 
-function skillsHtml(d) {
+function skillsHtml(d, heading = 'h3') {
   const categories = d.skillCategories.length ? d.skillCategories : [...new Set(d.skills.map((s) => s.category).filter(Boolean))]
   return categories
     .map((cat) => {
       const items = d.skills.filter((s) => s.category === cat)
       if (!items.length) return ''
-      return `<h3>${esc(cat)}</h3><ul>${items.map((s) => `<li>${esc(s.name)}</li>`).join('')}</ul>`
+      return `<${heading}>${esc(cat)}</${heading}><ul>${items.map((s) => `<li>${esc(s.name)}</li>`).join('')}</ul>`
     })
     .join('')
 }
@@ -187,7 +187,7 @@ ${extracurricularHtml(d)}
   }
 
   if (route === '/skills') {
-    return `${base}<h1>Skills</h1><p>Technical and professional skills of Lay Mankad, web developer in Bengaluru.</p>${skillsHtml(d)}</main></div>`
+    return `${base}<h1>Skills</h1><p>Technical and professional skills of Lay Mankad, web developer in Bengaluru.</p>${skillsHtml(d, 'h2')}</main></div>`
   }
   if (route === '/projects') {
     return `${base}<h1>Projects</h1><p>Selected web development and AI projects by Lay Mankad, web developer in Bengaluru.</p>${d.projects
@@ -234,6 +234,18 @@ async function main() {
     html = replaceMeta(html, 'name', 'twitter:title', meta.title)
     html = replaceMeta(html, 'name', 'twitter:description', meta.desc)
     html = html.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${esc(canonical)}$2`)
+
+    // The GitHub Pages build is a mirror only. Keep it out of search indexes so
+    // the main domain is the single indexed copy.
+    if (process.env.GITHUB_PAGES === 'true') {
+      html = html.replace('</head>', '    <meta name="robots" content="noindex, follow" />\n  </head>')
+    }
+
+    // Optional Search Console HTML-tag verification (set GOOGLE_SITE_VERIFICATION).
+    const gscVerification = (process.env.GOOGLE_SITE_VERIFICATION || '').trim()
+    if (gscVerification) {
+      html = html.replace('</head>', `    <meta name="google-site-verification" content="${esc(gscVerification)}" />\n  </head>`)
+    }
 
     const content = contentFor(route, data)
     html = html.replace('<div id="root"></div>', `<div id="root">${content}</div>`)
